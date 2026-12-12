@@ -1,0 +1,23 @@
+{
+  "amendment_id": "experiment1.phantom_contact_impedance.amendment.v1",
+  "schema_version": "experiment1_methodology_amendment.v1",
+  "status": "candidate_review_required",
+  "historical_policy": {
+    "identity": "experiment1_wet_scalp_impedance_assumption.historical",
+    "record_type": "historical_provenance_only",
+    "is_active_limit": false,
+    "reader_warning": "THESE TWO NUMBERS ARE NOT A LIVE LIMIT. They are kept only to show what the current contact-impedance ceiling replaced. Nothing in the software reads them, and nothing may be judged against them. The limit actually in force is in the record named by 'active_policy_pointer' below.",
+    "preflight_absolute_max_kohm": 6.0,
+    "postflight_absolute_max_kohm": 10.0,
+    "disposition": "preserved_historical_not_active_for_watermelon_phantom",
+    "retired_by_decision": "D-10 (2026-09-05, human researcher): the 6.0 kOhm operator warning is removed everywhere as an operative value; this historical record is the single deliberate exception and is retained as the audit trail for where the successor limit came from."
+  },
+  "successor_policy": "experiment1.phantom_contact_impedance.v1",
+  "effective_scope": "Experiment 1 watermelon-phantom technical validation and, only after explicit approval, Main Experiment operational QC",
+  "correction_reason": "The historical 6/10 kOhm limits represented a wet-scalp assumption and are inappropriate as the contact criterion for the declared watermelon phantom.",
+  "formal_main_data_accepted_under_historical_policy": false,
+  "historical_records_mutated": false,
+  "scientific_outcomes_consulted": false,
+  "investigator_approval_required": true,
+  "active_policy_pointer": "experiment_manifests/experiment1_phantom_contact_impedance.v1.json"
+}

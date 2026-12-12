@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocol Configuration</title>
+    <link rel="stylesheet" href="/settings.css">
+</head>
+<body>
+    <main class="settings-shell">
+        <header class="settings-header">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+                <div>
+                    <p class="settings-kicker">config/study_config.yaml</p>
+                    <h1>Protocol configuration</h1>
+                    <p class="settings-sub">
+                        The study settings, read-only by default. Press <strong>Customize</strong> to change
+                        a value that is not frozen; frozen values always stay locked. Every value has a
+                        one-line explanation. Signing the protocol is a separate step under
+                        <strong>Signature</strong>.
+                    </p>
+                </div>
+            </div>
+        </header>
+        <section id="settingsNotice" class="settings-notice" hidden></section>
+        <!-- J8c (OF-04/05 front end) the atomic
+             "Review and sign" action against eeg/protocol_signing.py
+             This summary line plus the overlay below are the
+             only place the Protocol is signed; the three per-item
+             approval rows further down (in #settingsRoot) are retired --
+             see static/settings.js buildRetiredApprovalRow. -->
+        <section id="settingsRoot" class="settings-root" aria-live="polite"></section>
+        <section class="settings-section" id="protocolSignatureSection">
+            <h2>Signature</h2>
+            <div id="protocolSignatureSummary" class="settings-signature-summary" aria-live="polite"></div>
+        </section>
+        <section id="settingsAdvanced" class="settings-root"></section>
+        <details class="operator-glossary" id="protocolGlossary" style="margin-top: 2rem; padding: 1rem; border-top: 1px solid var(--border-color, #e2e8f0);">
+            <summary style="cursor: pointer; font-weight: 600;">Operator glossary</summary>
+            <dl class="operator-glossary-list" style="margin-top: 0.5rem; display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem;">
+                <dt style="font-weight: 600;">Run</dt><dd style="margin: 0;">96 retained epochs</dd>
+                <dt style="font-weight: 600;">Condition epoch</dt><dd style="margin: 0;">A defined presentation unit in the protocol</dd>
+                <dt style="font-weight: 600;">Epoch</dt><dd style="margin: 0;">Retained recording interval</dd>
+                <dt style="font-weight: 600;">Permutation</dt><dd style="margin: 0;">One ordering of the 4 refresh rates; 4 epochs; 24 per run</dd>
+                <dt style="font-weight: 600;">Reversal pair</dt><dd style="margin: 0;">Odd Run and its exact reversed even Run</dd>
+            </dl>
+        </details>
+    </main>
+
+    <!-- J8c: the "Review and sign" overlay. Built entirely by
+         static/settings.js against the current snapshot -- no static
+         content here beyond the dialog shell, so the overlay can never
+         show a stale/prefilled name or values the server did not just
+         return. -->
+    <div class="protocol-sign-overlay" id="protocolSignOverlay" hidden>
+        <div class="protocol-sign-overlay-backdrop" data-protocol-sign-close></div>
+        <section class="protocol-sign-overlay-panel" role="dialog" aria-modal="true" aria-labelledby="protocolSignOverlayTitle">
+            <div class="protocol-sign-overlay-header">
+                <h2 id="protocolSignOverlayTitle">Review and sign the protocol</h2>
+                <button class="protocol-sign-overlay-close" type="button" aria-label="Close" data-protocol-sign-close>x</button>
+            </div>
+            <div class="protocol-sign-overlay-body" id="protocolSignOverlayBody"></div>
+        </section>
+    </div>
+
+    <script src="/modules/core/no_redraw.js"></script>
+    <script src="/modules/core/page_snapshot_notice.js"></script>
+    <script src="/settings.js"></script>
+</body>
+</html>

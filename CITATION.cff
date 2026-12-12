@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, and cite the preregistration alongside it."
+title: "EEG x VR EMI aliasing: Experiment 1 software"
+type: software
+license: MIT
+# TODO: repository-code is filled in when the repository URL is known (publication).
+repository-code: "https://example.invalid/TODO-repository-url"
+authors:
+  - family-names: "Szczurowski"
+    given-names: "Krzysztof"
+# TODO: doi is filled in when the software DOI is issued (publication).
+# doi: "10.xxxx/TODO"
+# TODO: date-released is filled in at publication (YYYY-MM-DD).
+# date-released: "YYYY-MM-DD"

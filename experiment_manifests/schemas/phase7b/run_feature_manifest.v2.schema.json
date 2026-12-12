@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1.phase7b.run_feature_manifest.v2",
+  "title": "Sealed Experiment 1 path-aligned Run-feature manifest",
+  "type": "object",
+  "required": [
+    "schema_version", "publication_id", "run_feature_id", "run_feature_identity",
+    "run_id", "scientific_purpose", "allocation_slot_ref", "allocation_slot_entry_digest",
+    "source_run_extraction", "array_metadata", "dimensions",
+    "component_registry_digest", "processing_evidence"
+  ],
+  "properties": {
+    "schema_version": {"const": "run_feature_manifest.v2"},
+    "publication_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "run_feature_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "run_feature_identity": {"type": "object"},
+    "scientific_purpose": {
+      "enum": ["PIPELINE_TEST", "MAIN_EXPERIMENT"]
+    },
+    "array_metadata": {"type": "object"},
+    "dimensions": {"type": "object"},
+    "component_registry_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "processing_evidence": {"type": "object"}
+  },
+  "additionalProperties": true
+}

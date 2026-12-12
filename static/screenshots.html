@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Run Screengrabs</title>
+    <link rel="stylesheet" href="/screenshots.css">
+</head>
+<body>
+    <main class="shots-shell">
+        <header class="shots-header">
+            <div>
+                <p class="shots-kicker">Run Data Library</p>
+                <h1 id="shotsTitle">Headset Screengrabs</h1>
+                <p id="shotsPath" class="shots-path">Loading...</p>
+            </div>
+            <div class="shots-actions">
+                <button type="button" id="prevButton" class="shots-button" disabled>&lsaquo; Prev</button>
+                <span id="shotPosition" class="shots-position">0 / 0</span>
+                <button type="button" id="nextButton" class="shots-button" disabled>Next &rsaquo;</button>
+                <button type="button" id="refreshShotsButton" class="shots-button">Refresh</button>
+            </div>
+        </header>
+
+        <section id="shotsSummary" class="shots-summary"></section>
+        <section id="shotsNotice" class="shots-notice" hidden></section>
+
+        <section class="shots-body">
+            <aside class="shots-filmstrip" id="shotsFilmstrip" aria-label="Screengrab filmstrip"></aside>
+            <div class="shots-viewer">
+                <img id="shotImage" class="shot-image" alt="Headset screengrab" hidden />
+                <div id="shotEmpty" class="shot-empty">No screengrabs for this run.</div>
+            </div>
+            <aside class="shot-detail" id="shotDetail" aria-label="Screengrab details"></aside>
+        </section>
+    </main>
+    <script src="/screenshots.js"></script>
+</body>
+</html>

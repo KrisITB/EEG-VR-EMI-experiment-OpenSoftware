@@ -1,0 +1,83 @@
+{
+  "schema_version": "experiment1_python_runtime.v1",
+  "status": "t023_verified_runtime_candidate",
+  "python": {
+    "implementation": "CPython",
+    "version": "3.13.7"
+  },
+  "direct_dependencies": {
+    "brainflow": "5.22.2",
+    "fastapi": "0.141.1",
+    "h5py": "3.16.0",
+    "httpx2": "2.12.0",
+    "mne": "1.12.1",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "psutil": "7.2.2",
+    "pydantic": "2.13.4",
+    "pylsl": "1.18.2",
+    "pyserial": "3.5",
+    "pytest": "9.1.1",
+    "pytest-asyncio": "1.4.0",
+    "pyyaml": "6.0.3",
+    "scipy": "1.18.0",
+    "statsmodels": "0.14.6",
+    "uvicorn": "0.52.4",
+    "websockets": "17.1"
+  },
+  "artifacts": {
+    "python_version_authority": {
+      "path": ".python-version",
+      "sha256": "sha256:3ce16e94590543a327d3e5ae412e663206e0ed1b46628ed3dd5ad29caa1ff5ac"
+    },
+    "direct_requirements": {
+      "path": "requirements.txt",
+      "sha256": "sha256:86fae909f396b1e7741258c3213390e5aa96d72c9d50d18009a33803456d1fa1"
+    },
+    "core_lock": {
+      "path": "requirements.lock.txt",
+      "sha256": "sha256:03a291ffcb0623877ca6c5299c15954b2aeb9663971e59102b7546558c6e8c6e"
+    },
+    "pdf_direct_requirements": {
+      "path": "requirements-pdf.txt",
+      "sha256": "sha256:094f693803b963b7cde9d9145d0e5561ee0a68bc72f16c6dc9163816333409fc"
+    },
+    "pdf_lock": {
+      "path": "requirements-pdf.lock.txt",
+      "sha256": "sha256:3fe43550c71ef120f0df62bd76bc9796f04b52ebf7e3bea7dda5fda9af48837d"
+    },
+    "tooling_direct_requirements": {
+      "path": "requirements-tooling.txt",
+      "sha256": "sha256:d21e34e217319c8385f9ac86d859fe2e821a632641c577d659c37643f7f29469"
+    },
+    "tooling_lock": {
+      "path": "requirements-tooling.lock.txt",
+      "sha256": "sha256:ae028d9892179c612312cce51a02277dfdc47dc00a375f207856e4d956ac8c33"
+    },
+    "scientific_dependency_authority": {
+      "path": "experiment_manifests/experiment1_scientific_analysis_dependencies.v1.json",
+      "sha256": "sha256:ef521adb224ef8eac09e856ec2d8ce4c900305813616d95f0d4af71d7188ef68"
+    }
+  },
+  "lock_generation": {
+    "python": "3.13.7",
+    "pip": "26.1.2",
+    "pip_tools": "7.6.1",
+    "container_image": "python:3.13.7-bookworm@sha256:c900d35aba5fe4c1dc1cd358408baae2902ff2a2926a1d15cc5002c6061ddb2e",
+    "commands": [
+      "python -m piptools compile --generate-hashes --resolver=backtracking --allow-unsafe --no-strip-extras --output-file=requirements-tooling.lock.txt requirements-tooling.txt",
+      "python -m piptools compile --generate-hashes --resolver=backtracking --allow-unsafe --no-strip-extras --output-file=requirements.lock.txt requirements.txt",
+      "python -m piptools compile --generate-hashes --resolver=backtracking --allow-unsafe --no-strip-extras --output-file=requirements-pdf.lock.txt requirements-pdf.txt"
+    ]
+  },
+  "platform_scope": {
+    "production_host": "Native Linux x86_64; exact CPython 3.13.7 and hashed core lock required",
+    "ci": "GitHub Actions setup-python consumes .python-version and installs hashed locks",
+    "devcontainer": {
+      "authority": "developer_only_non_authoritative",
+      "base": "mcr.microsoft.com/devcontainers/python:1-3.13-bookworm@sha256:0aa711e570b306c02946cdda67587ce8c65978dbb65691341cbcfd4854dfcfff",
+      "qualification": "Registry offers no exact 3.13.7 tag; bootstrap fails closed unless the image interpreter is exactly 3.13.7"
+    }
+  },
+  "manifest_digest": "sha256:4db9e9a9a512937c65f6dddcec91a1358b06bdae7dfe942e3771532e44514f00"
+}

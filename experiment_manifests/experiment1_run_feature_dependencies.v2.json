@@ -1,0 +1,21 @@
+{
+  "schema_version": "experiment1_run_feature_dependencies.v2",
+  "status": "frozen_pre_main_experiment",
+  "methodology_authority": {
+    "file": "preregistration_experiment1_checkpoint_v0_9.md",
+    "version": "0.9",
+    "byte_digest": "sha256:3675b0799c9c23525616d65f9ae644cddcf2ad43be8450195073c4787c94d1ce"
+  },
+  "python": "3.13.7",
+  "packages": {
+    "brainflow": "5.22.2",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "patsy": "1.0.2",
+    "scipy": "1.18.0",
+    "statsmodels": "0.14.6"
+  },
+  "native_identity_required": true,
+  "processing_policy_id": "experiment1_path_aligned_processing.v2",
+  "confirmatory_implication": "none_checkpoint2_features_only"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "eeg-vr-emi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Frontend test harness for the EEG-VR EMI control surface.",
+  "scripts": {
+    "test": "node --test tests/test_settings_screen_frontend.js tests/test_pre_run_campaign_frontend.js tests/test_main_run_accept_gate_frontend.js tests/test_fr01_pair_recovery_frontend.js tests/test_fr01_pair_recovery_review_frontend.js tests/test_error_reporter.js tests/test_pre_run_console_frontend.js tests/test_sandbox_webxr_controls_frontend.js tests/test_arm_firmware_warning_frontend.js tests/test_pre_run_self_contained_frontend.js tests/test_pre_run_item6_honesty_frontend.js tests/test_pre_run_contact_check_connection_frontend.js tests/test_ui_fixes_carried_frontend.js tests/test_signing_overlay_poll_frontend.js tests/test_radio_link_notice_frontend.js tests/test_epoch_wording_frontend.js tests/test_auto_retry_cancel_frontend.js tests/test_tv_sd_rerecord_frontend.js tests/test_visible_poll_frontend.js tests/test_p9_operator_ui_frontend.js tests/test_p9_quest_busy_frontend.js tests/test_p9_fixround_frontend.js tests/test_p9_lastround_frontend.js tests/test_p24_confirm_wording_frontend.js tests/test_l2_freeze_ui_frontend.js tests/test_pre_run_sign_link_frontend.js tests/test_end_of_run_frontend.js tests/test_end_of_run_not_valid_pair_frontend.js tests/test_main_end_frontend.js tests/test_preparation_page_name_frontend.js tests/test_b_phase7b_no_arm_ui_frontend.js tests/test_console_step_logger_frontend.js tests/test_run_sequence_source_frontend.js tests/test_preview_overlay_snapshot_frontend.js && node tests/test_frontend_scaling.js tests/test_report_artifact_groups_frontend.js",
+    "test:frontend": "node --test tests/test_settings_screen_frontend.js tests/test_pre_run_campaign_frontend.js tests/test_main_run_accept_gate_frontend.js tests/test_fr01_pair_recovery_frontend.js tests/test_fr01_pair_recovery_review_frontend.js tests/test_error_reporter.js tests/test_pre_run_console_frontend.js tests/test_sandbox_webxr_controls_frontend.js"
+  },
+  "dependencies": {
+    "jsdom": "^29.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1"
+  }
+}

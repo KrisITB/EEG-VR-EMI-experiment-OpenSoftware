@@ -1,0 +1,39 @@
+{
+  "alphabet": "9()_oOfghklnNM,.",
+  "protocol_version": 1,
+  "run_tag_hex": "0011223344556677",
+  "frames": {
+    "run_start": {
+      "frame_type": 1,
+      "event_id": 16909060,
+      "payload_hex": "0011223344556677",
+      "checksum_hex": "4926",
+      "raw_hex": "a501010102030408001122334455667749265a",
+      "encoded_ascii": "lO9(9(9(9)9_9o9h99(())__ooOOffggok)fOl"
+    },
+    "run_end": {
+      "frame_type": 2,
+      "event_id": 16909061,
+      "payload_hex": "0011223344556677",
+      "checksum_hex": "c546",
+      "raw_hex": "a5020101020305080011223344556677c5465a",
+      "encoded_ascii": "lO9)9(9(9)9_9O9h99(())__ooOOffggNOofOl"
+    },
+    "condition_onset": {
+      "frame_type": 3,
+      "event_id": 16909062,
+      "payload_hex": "0011223344556677030011",
+      "checksum_hex": "0b26",
+      "raw_hex": "a50301010203060b00112233445566770300110b265a",
+      "encoded_ascii": "lO9_9(9(9)9_9f9n99(())__ooOOffgg9_99((9n)fOl"
+    },
+    "permutation_onset": {
+      "frame_type": 4,
+      "event_id": 16909063,
+      "payload_hex": "00112233445566770022",
+      "checksum_hex": "0196",
+      "raw_hex": "a50401010203070a0011223344556677002201965a",
+      "encoded_ascii": "lO9o9(9(9)9_9g9l99(())__ooOOffgg99))9(kfOl"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/phase7a1_acquisition.v1.schema.json",
+  "title": "Experiment 1 Phase 7A1 acquisition contracts",
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "semantic_frame_retry_policy": {
+      "type": "object",
+      "required": ["schema_version", "max_frame_attempts", "byte_retry_allowed", "reuse_semantic_event_id"],
+      "properties": {
+        "schema_version": {"const": "semantic_frame_retry_policy.v1"},
+        "max_frame_attempts": {"const": 2},
+        "byte_retry_allowed": {"const": false},
+        "reuse_semantic_event_id": {"const": true}
+      },
+      "additionalProperties": false
+    },
+    "host_condition_event": {
+      "type": "object",
+      "required": ["schema_version", "event_type", "host_condition_event_id", "semantic_event_id", "run_id", "epoch_id", "condition_id", "sequence_index", "host_monotonic_time", "lsl_timestamp", "observed_at"],
+      "properties": {
+        "schema_version": {"const": "host_condition_event.v2"},
+        "event_type": {"enum": ["CONDITION_START", "CONDITION_END"]},
+        "host_condition_event_id": {"type": "string", "minLength": 1},
+        "semantic_event_id": {"type": "string", "minLength": 1},
+        "run_id": {"type": "string", "minLength": 1},
+        "epoch_id": {"type": "string", "minLength": 1},
+        "condition_id": {"type": "string", "minLength": 1},
+        "sequence_index": {"type": "integer", "minimum": 0, "maximum": 95},
+        "host_monotonic_time": {"type": "number"},
+        "lsl_timestamp": {"type": "number"},
+        "observed_at": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "allocation_slot_effect": {
+      "type": "object",
+      "required": ["schema_version", "allocation_slot_ref", "allocation_slot_entry_digest", "scientific_purpose", "consumes_formal_slot", "formal_slot_effect"],
+      "properties": {
+        "schema_version": {"const": "allocation_slot_effect.v1"},
+        "allocation_slot_ref": {"type": "string", "minLength": 1},
+        "allocation_slot_entry_digest": {"$ref": "#/$defs/sha256"},
+        "scientific_purpose": {"enum": ["PIPELINE_TEST", "TECHNICAL_VALIDATION", "MAIN_EXPERIMENT", "TECHNICAL_PILOT", "FORMAL"]},
+        "consumes_formal_slot": {"type": "boolean"},
+        "formal_slot_effect": {"enum": ["none", "reserved", "completed", "invalidated"]}
+      },
+      "allOf": [{
+        "if": {"properties": {"scientific_purpose": {"enum": ["TECHNICAL_PILOT", "TECHNICAL_VALIDATION", "PIPELINE_TEST"]}}},
+        "then": {"properties": {"consumes_formal_slot": {"const": false}, "formal_slot_effect": {"const": "none"}}}
+      }],
+      "additionalProperties": false
+    },
+    "run_evidence_lifecycle": {
+      "type": "object",
+      "required": ["schema_version", "run_id", "state", "sd_status", "acquisition_core_seal_id", "latest_bundle_revision_id", "preferred_bundle_revision_id", "updated_at"],
+      "properties": {
+        "schema_version": {"const": "run_evidence_lifecycle.v1"},
+        "run_id": {"type": "string"},
+        "state": {"enum": ["awaiting_sd", "finalized_without_sd", "bundle_sealed"]},
+        "sd_status": {"enum": ["awaiting_sd", "finalized_without_sd", "attached"]},
+        "acquisition_core_seal_id": {"type": "string"},
+        "latest_bundle_revision_id": {"type": ["string", "null"]},
+        "preferred_bundle_revision_id": {"type": ["string", "null"]},
+        "updated_at": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

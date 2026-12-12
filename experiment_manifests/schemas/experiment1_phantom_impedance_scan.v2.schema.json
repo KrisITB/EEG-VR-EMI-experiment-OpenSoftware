@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1_phantom_impedance_scan.v2.schema.json",
+  "title": "Experiment 1 16-channel transactional phantom impedance scan v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "scan_id", "run_identity", "attempt_identity", "purpose",
+    "input_type", "phase", "timestamp", "method_identity", "method_status",
+    "channel_transactions", "all_channels_evaluable", "source_evidence", "inventory", "seal"
+  ],
+  "properties": {
+    "schema_version": {"const": "experiment1_phantom_impedance_scan.v2"},
+    "scan_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "run_identity": {"type": "string", "minLength": 1},
+    "attempt_identity": {"type": "string", "minLength": 1},
+    "purpose": {"enum": ["TECHNICAL_VALIDATION", "MAIN_EXPERIMENT"]},
+    "input_type": {"const": "watermelon_phantom"},
+    "phase": {"enum": ["preflight", "postflight"]},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "method_identity": {"enum": ["experiment1.openbci_gui_v6_0_0_beta_1_impedance_compatibility.v1", "legacy_experiment1.openbci_gui_v6_0_0_beta_1_impedance_compatibility.v1"]},
+    "method_status": {"enum": ["candidate", "approved", "rejected", "superseded"]},
+    "channel_transactions": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {"$ref": "experiment1_impedance_measurement.v2.schema.json"}
+    },
+    "all_channels_evaluable": {"type": "boolean"},
+    "source_evidence": {"type": "array", "minItems": 16, "maxItems": 16},
+    "inventory": {
+      "type": "object",
+      "required": ["verified", "channel_count", "channels", "scientific_analysis_eligible"],
+      "properties": {
+        "verified": {"const": true},
+        "channel_count": {"const": 16},
+        "channels": {
+          "type": "array", "minItems": 16, "maxItems": 16, "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^CH(?:0[1-9]|1[0-6])$"}
+        },
+        "scientific_analysis_eligible": {"const": false}
+      }
+    },
+    "seal": {"type": "object"}
+  }
+}

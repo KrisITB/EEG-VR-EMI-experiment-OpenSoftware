@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "research_export_verification.v1",
+  "type": "object",
+  "required": ["schema_version", "export_id", "verification_status", "scientific_calculations_performed"],
+  "properties": {
+    "schema_version": {"const": "research_export_verification.v1"},
+    "export_id": {"pattern": "^sha256:[0-9a-f]{64}$"},
+    "verification_status": {"const": "verified"},
+    "scientific_calculations_performed": {"const": false}
+  },
+  "additionalProperties": true
+}

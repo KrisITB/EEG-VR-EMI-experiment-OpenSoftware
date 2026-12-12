@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/host_condition_event.v2.schema.json",
+  "$ref": "phase7a1_acquisition.v1.schema.json#/$defs/host_condition_event"
+}

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <title>Sequence Design Appendix - SyntheticOpenBCIBoard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/index.css?v=head-map-line-v2">
+    <script src="/vendor/smoothie-1.36.1.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 32px;
+            background: var(--bg-primary, #05080f);
+            color: var(--text-primary, #f8fafc);
+            font-family: var(--font-sans);
+            overflow-y: auto !important; /* Override index.css overflow:hidden */
+        }
+        .appendix-header {
+            max-width: 1200px;
+            margin: 0 auto 32px auto;
+            text-align: center;
+        }
+        .appendix-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: var(--text-heading);
+        }
+        .appendix-header p {
+            color: var(--text-muted);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .appendix-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="appendix-header">
+        <button class="btn btn--secondary" style="position: absolute; top: 32px; right: 32px;" onclick="if(typeof refreshAliasingSequenceInspector==='function') refreshAliasingSequenceInspector({forceReload:true});">Refresh</button>
+        <h1>Sequence Design Appendix</h1>
+        <p>Aliasing Nyquist Proof Protocol Sequence Cycle details.</p>
+    </div>
+    
+    <div class="appendix-container">
+        <!-- The ID must match what the aliasing module expects. -->
+        <div id="aliasingSequenceInspector" class="aliasing-sequence-inspector">Loading sequence inspector...</div>
+    </div>
+
+    <!-- Minimal dashboard shell elements for the shared modules. -->
+    <div id="toastContainer" style="display: none;"></div>
+    <div id="connectionStatus" style="display: none;"></div>
+
+    <script>
+        window.addEventListener('error', function(e) {
+            var box = document.createElement('div'); box.style.color = 'red'; box.textContent = 'Global Error: ' + e.message;
+            document.getElementById('aliasingSequenceInspector').appendChild(box);
+        });
+        window.addEventListener('unhandledrejection', function(e) {
+            var box = document.createElement('div'); box.style.color = 'red'; box.textContent = 'Promise Error: ' + (e.reason && e.reason.message ? e.reason.message : e.reason);
+            document.getElementById('aliasingSequenceInspector').appendChild(box);
+        });
+    </script>
+    <script src="eeg_fft.js?v=served-fold-v1"></script>
+    <script src="protocol_status.js?v=card-names-v1"></script>
+    <script src="modules/core/state.js?v=served-fold-v1"></script>
+    <script src="modules/core/ui.js?v=pm218-prep-v1"></script>
+    <script src="modules/features/eeg_stream.js?v=stop-feedback-v1"></script>
+    <script src="modules/core/api_and_help.js?v=eeg-signal-routing-v9"></script>
+    <script src="modules/features/emulator_ui.js?v=served-fold-v1"></script>
+    <script src="modules/features/protocols.js?v=stop-feedback-v1"></script>
+    <script src="modules/features/aliasing.js?v=head-map-line-v2"></script>
+    <script src="modules/features/hardware_board.js?v=eeg-signal-routing-v9"></script>
+    <script src="modules/features/data_library.js?v=prefreeze-polish-v2"></script>
+    <script src="modules/core/init.js?v=eeg-signal-routing-v9"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof refreshAliasingSequenceInspector === 'function') {
+                refreshAliasingSequenceInspector({ forceReload: true });
+            } else {
+                document.getElementById('aliasingSequenceInspector').innerHTML = '<div class="sequence-loading">Error: sequence inspector functions were not loaded from the frontend modules.</div>';
+            }
+        });
+    </script>
+</body>
+</html>

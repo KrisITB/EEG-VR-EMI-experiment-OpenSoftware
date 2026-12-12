@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EEG VR headset icon">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="0.55" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#db2777"/>
+    </linearGradient>
+    <linearGradient id="visor" x1="14" y1="31" x2="50" y2="31" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#020617"/>
+      <stop offset="1" stop-color="#172554"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#05080f"/>
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="url(#bg)" opacity="0.95"/>
+  <path d="M23 51c-1.2-4.4-1.8-8.8-1.8-13.1 0-9.3 4.4-16.7 10.8-16.7s10.8 7.4 10.8 16.7c0 4.3-.6 8.7-1.8 13.1H23Z" fill="#dbeafe" opacity="0.96"/>
+  <path d="M24 50c2.6 2.1 5.2 3.1 8 3.1s5.4-1 8-3.1" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M15 29.5c0-3.3 2.7-6 6-6h22c3.3 0 6 2.7 6 6v8.2c0 3.2-2.6 5.8-5.8 5.8H20.8c-3.2 0-5.8-2.6-5.8-5.8v-8.2Z" fill="url(#visor)" stroke="#bfdbfe" stroke-width="2.5"/>
+  <path d="M21 33.5h7l2.1-4.4 4.4 9.8 2.2-5.4H43" fill="none" stroke="#67e8f9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 23c.5-5.2 4.7-9.1 10-9.1s9.5 3.9 10 9.1" fill="none" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="25" cy="17" r="2.6" fill="#f8fafc"/>
+  <circle cx="32" cy="14" r="2.8" fill="#f8fafc"/>
+  <circle cx="39" cy="17" r="2.6" fill="#f8fafc"/>
+  <path d="M25 20.2v3.6M32 17.2v5.5M39 20.2v3.6" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

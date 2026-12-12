@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Artifact Viewer</title>
+    <link rel="stylesheet" href="/data_viewer.css">
+</head>
+<body>
+    <main class="viewer-shell">
+        <header class="viewer-header">
+            <div>
+                <p class="viewer-kicker">Run Data Library</p>
+                <h1 id="viewerTitle">Data Artifact Viewer</h1>
+                <p id="viewerPath" class="viewer-path">Loading...</p>
+            </div>
+            <div class="viewer-actions">
+                <button type="button" id="tableModeButton" class="viewer-button viewer-button--active">Table</button>
+                <button type="button" id="rawModeButton" class="viewer-button">Raw</button>
+                <button type="button" id="refreshButton" class="viewer-button">Refresh</button>
+            </div>
+        </header>
+
+        <section id="viewerMeta" class="viewer-meta"></section>
+        <section id="viewerNotice" class="viewer-notice" hidden></section>
+        <section id="viewerContent" class="viewer-content" aria-live="polite"></section>
+    </main>
+    <script src="/data_viewer.js"></script>
+</body>
+</html>

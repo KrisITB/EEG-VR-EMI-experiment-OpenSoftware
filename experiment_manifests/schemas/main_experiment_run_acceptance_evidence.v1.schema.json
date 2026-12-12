@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "main_experiment_run_acceptance_evidence.v1.schema.json",
+  "title": "Strict complete-Run acceptance evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "paired_processable_epochs",
+    "processable_epochs_by_condition",
+    "wireless_evidence_valid",
+    "sd_evidence_valid",
+    "valid_channel_ids",
+    "sample_contracts_valid",
+    "missing_primary_run_cells",
+    "unrecoverable_packet_or_row_discontinuities",
+    "rail_or_saturation_observed",
+    "marker_ambiguity_or_conflict_observed",
+    "synchronization_within_frozen_thresholds",
+    "refresh_adherence_valid",
+    "acquisition_seal_ref",
+    "bundle_seal_ref",
+    "extraction_seal_ref",
+    "qc_seal_ref",
+    "qc_publication_ref"
+  ],
+  "properties": {
+    "schema_version": {"const": "main_experiment_run_acceptance_evidence.v1"},
+    "paired_processable_epochs": {"const": 96},
+    "processable_epochs_by_condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["72", "80", "90", "120"],
+      "properties": {
+        "72": {"const": 24},
+        "80": {"const": 24},
+        "90": {"const": 24},
+        "120": {"const": 24}
+      }
+    },
+    "wireless_evidence_valid": {"const": true},
+    "sd_evidence_valid": {"const": true},
+    "valid_channel_ids": {
+      "const": [
+        "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8",
+        "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16"
+      ]
+    },
+    "sample_contracts_valid": {"const": true},
+    "missing_primary_run_cells": {"const": 0},
+    "unrecoverable_packet_or_row_discontinuities": {"const": 0},
+    "rail_or_saturation_observed": {"const": false},
+    "marker_ambiguity_or_conflict_observed": {"const": false},
+    "synchronization_within_frozen_thresholds": {"const": true},
+    "refresh_adherence_valid": {"const": true},
+    "acquisition_seal_ref": {"type": "string", "minLength": 1},
+    "bundle_seal_ref": {"type": "string", "minLength": 1},
+    "extraction_seal_ref": {"type": "string", "minLength": 1},
+    "qc_seal_ref": {"type": "string", "minLength": 1},
+    "qc_publication_ref": {"type": "string", "minLength": 1}
+  }
+}

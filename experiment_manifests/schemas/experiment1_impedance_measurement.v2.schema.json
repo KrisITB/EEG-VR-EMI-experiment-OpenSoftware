@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1_impedance_measurement.v2.schema.json",
+  "title": "Experiment 1 transactional impedance measurement v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "transaction_identity", "channel_position", "openbci_channel",
+    "selector", "tested_side", "method_identity", "firmware_identity", "board_identity",
+    "brainflow_identity", "configuration_snapshot", "active_command",
+    "command_response_classification", "active_sample_inventory", "raw_window_reference",
+    "layer_a", "layer_b", "disable_result", "restoration_result",
+    "prior_stream_restoration", "rail_saturation_result", "timestamp", "inventory", "seal"
+  ],
+  "properties": {
+    "schema_version": {"const": "experiment1_impedance_measurement.v2"},
+    "transaction_identity": {"type": "string", "minLength": 1},
+    "channel_position": {"type": "string", "minLength": 1},
+    "openbci_channel": {"type": "integer", "minimum": 1, "maximum": 16},
+    "selector": {"type": "string", "pattern": "^[1-8QWERTYUI]$"},
+    "tested_side": {"const": "N"},
+    "method_identity": {
+      "type": "object",
+      "required": ["method_id", "lifecycle"],
+      "properties": {
+        "method_id": {"enum": ["experiment1.openbci_gui_v6_0_0_beta_1_impedance_compatibility.v1", "legacy_experiment1.openbci_gui_v6_0_0_beta_1_impedance_compatibility.v1"]},
+        "lifecycle": {"const": "candidate"}
+      }
+    },
+    "firmware_identity": {
+      "type": "object",
+      "required": ["status", "identity"],
+      "properties": {
+        "status": {"enum": ["not_established", "operator_recorded"]},
+        "identity": {"type": ["string", "null"]}
+      }
+    },
+    "board_identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["board_id", "connection_generation", "connection_identity"],
+      "properties": {
+        "board_id": {"const": 2},
+        "connection_generation": {"type": "integer", "minimum": 1},
+        "connection_identity": {"type": ["string", "null"]}
+      }
+    },
+    "brainflow_identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "commit"],
+      "properties": {
+        "version": {"const": "5.22.2"},
+        "commit": {"const": "bf1dbb3fe5c689bff6ac1f6f870da2f9f039aba5"}
+      }
+    },
+    "configuration_snapshot": {"type": ["object", "null"]},
+    "active_command": {"type": "string", "minLength": 1},
+    "command_response_classification": {"$ref": "#/$defs/response"},
+    "active_sample_inventory": {
+      "type": "object", "additionalProperties": false,
+      "required": ["observed", "required_minimum", "bounded_window", "estimator_tail"],
+      "properties": {
+        "observed": {"type": "integer", "minimum": 0},
+        "required_minimum": {"const": 625},
+        "bounded_window": {"const": 625},
+        "estimator_tail": {"const": 125}
+      }
+    },
+    "raw_window_reference": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "properties": {
+            "reference": {"type": "string", "minLength": 1, "pattern": "^(?![A-Za-z]:)(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+            "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+            "scientific_analysis_eligible": {"const": false}
+          }
+        }
+      ]
+    },
+    "layer_a": {"type": ["object", "null"]},
+    "layer_b": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["evaluable", "status", "blocking_reasons", "transaction_identity", "method_identity"],
+      "properties": {
+        "evaluable": {"type": "boolean"},
+        "status": {"$ref": "#/$defs/evaluabilityStatus"},
+        "blocking_reasons": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/evaluabilityStatus"}},
+        "transaction_identity": {"type": ["string", "null"]},
+        "method_identity": {"enum": ["experiment1.openbci_gui_v6_0_0_beta_1_impedance_compatibility.v1", "legacy_experiment1.openbci_gui_v6_0_0_beta_1_impedance_compatibility.v1"]}
+      }
+    },
+    "disable_result": {"$ref": "#/$defs/response"},
+    "restoration_result": {"type": "object"},
+    "prior_stream_restoration": {"type": "object"},
+    "rail_saturation_result": {"type": "object"},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "inventory": {"type": "object"},
+    "seal": {"type": "object"}
+  },
+  "$defs": {
+    "response": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["classification"],
+          "properties": {
+            "classification": {"enum": ["acknowledged", "explicit_failure", "ambiguous", "missing"]},
+            "response": {"type": "string", "maxLength": 4096}
+          }
+        }
+      ]
+    },
+    "evaluabilityStatus": {
+      "enum": [
+        "valid_estimate", "not_evaluable_firmware_identity",
+        "not_evaluable_configuration_unknown", "not_evaluable_command_missing",
+        "not_evaluable_command_ambiguous", "not_evaluable_command_failed",
+        "not_evaluable_scaling", "not_evaluable_sample_rate",
+        "not_evaluable_sample_count", "not_evaluable_nonfinite",
+        "not_evaluable_signal_clamped_zero", "railed", "saturated",
+        "disable_failed", "restoration_failed", "connection_changed", "cancelled"
+      ]
+    }
+  }
+}

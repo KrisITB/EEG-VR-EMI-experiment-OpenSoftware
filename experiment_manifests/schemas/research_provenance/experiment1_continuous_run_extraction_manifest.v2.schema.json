@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1_continuous_run_extraction_manifest.v2",
+  "title": "Experiment 1 continuous ordinary extraction manifest",
+  "type": "object",
+  "required": ["schema_version", "extraction_id", "source", "configuration", "continuous_spans", "output_files"],
+  "properties": {
+    "schema_version": {"const": "experiment1_continuous_run_extraction_manifest.v2"},
+    "extraction_id": {"type": "string", "minLength": 1},
+    "source": {"type": "object"},
+    "configuration": {"type": "object"},
+    "continuous_spans": {"type": "object", "required": ["wireless", "sd", "interpolation_or_resampling", "filter_isolation_context_s"]},
+    "output_files": {"type": "array", "minItems": 1}
+  }
+}

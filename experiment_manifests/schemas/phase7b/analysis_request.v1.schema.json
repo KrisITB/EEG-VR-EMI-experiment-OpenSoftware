@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1.phase7b.analysis_request.v1",
+  "title": "Exact Phase 7B experiment-analysis request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "experiment_extraction_id",
+    "experiment_extraction_seal_id",
+    "experiment_extraction_seal_digest",
+    "analysis_policy_id"
+  ],
+  "properties": {
+    "experiment_extraction_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "experiment_extraction_seal_id": {"type": "string", "minLength": 1},
+    "experiment_extraction_seal_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "analysis_policy_id": {
+      "enum": [
+        "phase7b_diagnostic_analysis.v1",
+        "experiment1_exploratory_analysis.v1"
+      ]
+    }
+  }
+}

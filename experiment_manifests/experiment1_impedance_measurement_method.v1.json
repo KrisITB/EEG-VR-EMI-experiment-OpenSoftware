@@ -1,0 +1,51 @@
+{
+  "method_id": "experiment1.openbci_gui_v6_0_0_beta_1_impedance_compatibility.v1",
+  "schema_version": "experiment1_impedance_measurement_method_authority.v1",
+  "status": "approved",
+  "approval_basis": "approved_without_empirical_validation",
+  "description": "Tone-band median impedance estimator: 4th-order Butterworth 27-37 Hz band-pass around the 31.25 Hz 6 nA lead-off tone, median of five 1-s windows, sqrt(2)*std_uV*1e-6/6e-9-2200 Ohm; impedance-check channel settings from OpenBCI GUI commit 446d51a (bias not included, SRB2 connected, gain x1, normal input, SRB1 disconnected, N side). The previous method is kept as legacy_experiment1.openbci_gui_v6_0_0_beta_1_impedance_compatibility.v1",
+  "compatibility_target": "Channel settings follow OpenBCI GUI 446d51a setCheckingImpedanceCyton; the estimator is the re-analysis tone-band median (estimator c), not the GUI's own display filter; exact GUI values are not claimed",
+  "tested_side": "N",
+  "source_authorities": {
+    "openbci_gui": {
+      "version": "v6.0.0-beta.1",
+      "commit": "d8543aafe2eea9d5f1394502d88bc11f43636021"
+    },
+    "openbci_gui_impedance_settings": {
+      "version": "446d51a",
+      "commit": "446d51a169ad6f7595b41ae01acc9bf45382159f"
+    },
+    "experiment_brainflow": {
+      "version": "5.22.2",
+      "commit": "bf1dbb3fe5c689bff6ac1f6f870da2f9f039aba5"
+    },
+    "gui_brainflow": {
+      "version": "5.10.0",
+      "commit": "d71b4cabe8f7bc4c1cda21a5ead404f0c56e00be"
+    }
+  },
+  "firmware_identity_required": true,
+  "passive_fixture_validation": {
+    "status": "not_performed",
+    "evidence_ref": null,
+    "reason": "It needs a passive resistor fixture and an independent meter, equipment outside the study's hardware envelope (Quest 2, host PC, Cyton+Daisy+dongle, watermelon); the fixture workflow was removed under that decision (issue #2 comment 5719766280, 2026-09-17)."
+  },
+  "pinned_gui_comparison": {
+    "status": "not_performed",
+    "evidence_ref": null,
+    "reason": "the GUI fix the method follows (commit 446d51a, 2024) is in no released OpenBCI GUI, so a like-for-like comparison was not possible."
+  },
+  "watermelon_confirmation": {
+    "status": "not_performed",
+    "evidence_ref": null,
+    "reason": "No acceptance criterion was ever defined, and a watermelon's true impedance is unknown, so a watermelon run cannot confirm absolute accuracy; the method was used on the watermelon in technical validation (new vs legacy comparison, 2026-11-09, n = 1 pair)."
+  },
+  "investigator_approval": {
+    "approved": true,
+    "approved_by": "Krzysztof Szczurowski",
+    "approved_at": "2026-11-09T09:06:19+00:00"
+  },
+  "effective_timestamp": "2026-11-24T00:00:00+00:00",
+  "methodology_reference": "docs/CYTON_IMPEDANCE_MEASUREMENT_METHOD.md",
+  "digest": "sha256:c9aca15701472534f427bb61a8e251806c3edaecd20d7e8e3cdb752fac470ffe"
+}

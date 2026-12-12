@@ -1,0 +1,651 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "study_config.v1.schema.json",
+  "title": "Experiment 1 central study configuration (D-26)",
+  "description": "Structural shape of config/study_config.yaml. Frozen-field values are validated here for shape only; eeg/study_config.py's loader is what actually refuses an edit to a frozen field or an unapproved threshold on hardware.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "refresh_settling_s",
+    "quality_limits_recording_s",
+    "operational_qc_thresholds",
+    "phantom_contact_policy_frozen",
+    "design",
+    "approvals",
+    "subject",
+    "emulator"
+  ],
+  "$defs": {
+    "provenance_source": {
+      "enum": [
+        "diagnostics",
+        "manual",
+        "emulator"
+      ]
+    },
+    "frozen_number": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "frozen"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "frozen": {
+          "const": true
+        }
+      }
+    },
+    "frozen_integer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "frozen"
+      ],
+      "properties": {
+        "value": {
+          "type": "integer"
+        },
+        "frozen": {
+          "const": true
+        }
+      }
+    },
+    "frozen_number_array": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "frozen"
+      ],
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1
+        },
+        "frozen": {
+          "const": true
+        }
+      }
+    },
+    "approval_line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approved",
+        "by",
+        "date"
+      ],
+      "properties": {
+        "approved": {
+          "type": "boolean"
+        },
+        "by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "calibration_provenance_source": {
+      "description": "Round 11 item 4 (D-27 v3, item (i)): the calibration record's own provenance vocabulary, narrower than provenance_source above -- manual is not a value this record's source can hold any more. Not dereferenced by this schema: the calibration record itself now lives in a durable file this schema does not shape-check (see eeg/study_config.py's CALIBRATION_RECORD_SOURCES/_validate_calibration_record); kept here as documentation of that file's vocabulary.",
+      "enum": [
+        "diagnostics",
+        "emulator"
+      ]
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "study_config.v1"
+    },
+    "refresh_settling_s": {
+      "description": "D-43 (human researcher, GitHub issue #2, comment 5750672428, 2026-09-20; round-30 item 3): the refresh-settling exclusion window after every refresh-rate change is a FIXED value (1.5 s), not a measured one -- see the long provenance comment beside this key in config/study_config.yaml for the derivation and the D-27 v3 retirement it replaces. Frozen like the other single-number design constants below (same {value, frozen} shape).",
+      "$ref": "#/$defs/frozen_number"
+    },
+    "quality_limits_recording_s": {
+      "description": "D-56 (human researcher, 2026-10-10, recorded by the PM on GitHub issue #2): the Pre-run quality-limits recording is fixed at 30 s. Frozen like the other single-number design constants (same {value, frozen} shape); shown as static text in Pre-run, never an operator input; the server uses this value and reads no client duration.",
+      "$ref": "#/$defs/frozen_number"
+    },
+    "operational_qc_thresholds": {
+      "description": "Round 20 item 1 (D-26 stage 2, human researcher's recorded category-1 decision resolving the PR #191 scope note, GitHub issue #2): direction and unit are fixed knowledge built into the evaluator (eeg/operational_qc/thresholds.py THRESHOLD_TABLE), not data -- each of the fifteen keys below states its own unit and direction in its name (<measure>_max_<unit> / <measure>_min_<unit>). `record` replaces the retired evidence_digest/authored_by/authored_on provenance triple: a {path, digest} pointer to a durable technical-validation session record, required and digest-checked whenever source is 'technical_validation' (eeg.study_config.operational_qc_threshold_authority). 'assumed' (round 19 item 1) is a same-method PLACEHOLDER value, never a hardware measurement -- refused on hardware exactly like the rehearsal/'emulator' set.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "record",
+        "thresholds",
+        "rehearsal"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "technical_validation",
+            "assumed"
+          ]
+        },
+        "record": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "digest"
+          ],
+          "properties": {
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "thresholds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sync_anchors_min_count",
+            "anchor_temporal_span_min_s",
+            "effective_sd_rate_min_hz",
+            "effective_sd_rate_max_hz",
+            "absolute_drift_max_ppm",
+            "residual_rms_max_s",
+            "median_absolute_residual_max_s",
+            "p95_absolute_residual_max_s",
+            "absolute_residual_max_s",
+            "changed_rate_boundary_timeout_max_s",
+            "same_rate_boundary_timeout_max_s",
+            "adb_verification_timeout_max_s",
+            "screenshot_timeout_max_s",
+            "marker_timestamp_readiness_timeout_max_s",
+            "post_restoration_settling_interval_min_s"
+          ],
+          "properties": {
+            "sync_anchors_min_count": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "anchor_temporal_span_min_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "effective_sd_rate_min_hz": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "effective_sd_rate_max_hz": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "absolute_drift_max_ppm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "residual_rms_max_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "median_absolute_residual_max_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "p95_absolute_residual_max_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "absolute_residual_max_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "changed_rate_boundary_timeout_max_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "same_rate_boundary_timeout_max_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "adb_verification_timeout_max_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "screenshot_timeout_max_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "marker_timestamp_readiness_timeout_max_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "post_restoration_settling_interval_min_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "rehearsal": {
+          "description": "Rehearsal-only QC thresholds (human researcher's decision, GitHub issue #2, comment 5647448212, 2026-09-12), derived from the emulator's own measured/documented synthetic-signal characteristics -- never from a hardware assumption. Gate 3 (eeg/routes_pre_run.py policy_check) accepts this set only when both device sources (EEG and VR) are emulator; it never substitutes for the real, human-authored 'thresholds' block above on hardware.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "record",
+            "thresholds"
+          ],
+          "properties": {
+            "source": {
+              "const": "emulator"
+            },
+            "record": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "digest"
+              ],
+              "properties": {
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "thresholds": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sync_anchors_min_count",
+                "anchor_temporal_span_min_s",
+                "effective_sd_rate_min_hz",
+                "effective_sd_rate_max_hz",
+                "absolute_drift_max_ppm",
+                "residual_rms_max_s",
+                "median_absolute_residual_max_s",
+                "p95_absolute_residual_max_s",
+                "absolute_residual_max_s",
+                "changed_rate_boundary_timeout_max_s",
+                "same_rate_boundary_timeout_max_s",
+                "adb_verification_timeout_max_s",
+                "screenshot_timeout_max_s",
+                "marker_timestamp_readiness_timeout_max_s",
+                "post_restoration_settling_interval_min_s"
+              ],
+              "properties": {
+                "sync_anchors_min_count": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "anchor_temporal_span_min_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "effective_sd_rate_min_hz": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "effective_sd_rate_max_hz": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "absolute_drift_max_ppm": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "residual_rms_max_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "median_absolute_residual_max_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "p95_absolute_residual_max_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "absolute_residual_max_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "changed_rate_boundary_timeout_max_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "same_rate_boundary_timeout_max_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "adb_verification_timeout_max_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "screenshot_timeout_max_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "marker_timestamp_readiness_timeout_max_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "post_restoration_settling_interval_min_s": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "phantom_contact_policy_frozen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "preflight_absolute_max",
+        "postflight_absolute_max",
+        "within_scan_max_to_median_ratio",
+        "postflight_to_preflight_max_ratio",
+        "measurement_frequency"
+      ],
+      "properties": {
+        "preflight_absolute_max": {
+          "$ref": "#/$defs/frozen_number"
+        },
+        "postflight_absolute_max": {
+          "$ref": "#/$defs/frozen_number"
+        },
+        "within_scan_max_to_median_ratio": {
+          "$ref": "#/$defs/frozen_number"
+        },
+        "postflight_to_preflight_max_ratio": {
+          "$ref": "#/$defs/frozen_number"
+        },
+        "measurement_frequency": {
+          "$ref": "#/$defs/frozen_number"
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refresh_rates_hz",
+        "formal_run_count",
+        "epochs_per_run",
+        "master_baseline_duration_s",
+        "condition_duration_s",
+        "transition_duration_s",
+        "drill_condition_duration_s",
+        "drill_transition_duration_s",
+        "drill_master_baseline_duration_s"
+      ],
+      "properties": {
+        "refresh_rates_hz": {
+          "$ref": "#/$defs/frozen_number_array"
+        },
+        "formal_run_count": {
+          "$ref": "#/$defs/frozen_integer"
+        },
+        "epochs_per_run": {
+          "$ref": "#/$defs/frozen_integer"
+        },
+        "master_baseline_duration_s": {
+          "$ref": "#/$defs/frozen_number"
+        },
+        "condition_duration_s": {
+          "$ref": "#/$defs/frozen_number"
+        },
+        "transition_duration_s": {
+          "$ref": "#/$defs/frozen_number"
+        },
+        "drill_condition_duration_s": {
+          "$ref": "#/$defs/frozen_number"
+        },
+        "drill_transition_duration_s": {
+          "$ref": "#/$defs/frozen_number"
+        },
+        "drill_master_baseline_duration_s": {
+          "$ref": "#/$defs/frozen_number"
+        },
+        "main_planned_run_count": {
+          "description": "Optional, not frozen (PM pm162): the Main planned Run count, an even whole number from 2 to 24; 24 when absent. Recorded in the study state at the first Main booking; may not change afterwards.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value"],
+          "properties": {
+            "value": {"type": "integer", "minimum": 2, "maximum": 24, "multipleOf": 2}
+          }
+        }
+      }
+    },
+    "approvals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "impedance_measurement_method",
+        "phantom_contact_policy",
+        "operational_qc_thresholds"
+      ],
+      "properties": {
+        "impedance_measurement_method": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "approved",
+            "by",
+            "date",
+            "record_ref",
+            "record_digest"
+          ],
+          "properties": {
+            "approved": {
+              "type": "boolean"
+            },
+            "by": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "record_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "record_digest": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "phantom_contact_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "approved",
+            "by",
+            "date",
+            "record_ref",
+            "record_digest"
+          ],
+          "properties": {
+            "approved": {
+              "type": "boolean"
+            },
+            "by": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "record_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "record_digest": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "operational_qc_thresholds": {
+          "$ref": "#/$defs/approval_line"
+        }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "phantom"
+        }
+      }
+    },
+    "emulator": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "D-31 emulator model configuration -- source/board fidelity parameters and the emulator model version. Never used for hardware sessions; covered by the whole-document config fingerprint like every other section.",
+      "required": [
+        "model_version",
+        "sample_rates_hz",
+        "mains",
+        "refresh"
+      ],
+      "properties": {
+        "model_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_rates_hz": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["authoritative_hz", "wireless_hz"],
+          "properties": {
+            "authoritative_hz": { "type": "number", "exclusiveMinimum": 0 },
+            "wireless_hz": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "mains": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["harmonic_amplitudes_uv", "drift"],
+          "properties": {
+            "harmonic_amplitudes_uv": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": { "type": "number", "minimum": 0 }
+            },
+            "drift": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["enabled", "amplitude_hz", "period_s"],
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "amplitude_hz": { "type": "number", "minimum": 0 },
+                "period_s": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            }
+          }
+        },
+        "refresh": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["harmonic_amplitudes_uv", "transition"],
+          "properties": {
+            "harmonic_amplitudes_uv": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": { "type": "number", "minimum": 0 }
+            },
+            "transition": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["min_settle_s", "max_settle_s", "model"],
+              "properties": {
+                "min_settle_s": { "type": "number", "exclusiveMinimum": 0 },
+                "max_settle_s": { "type": "number", "exclusiveMinimum": 0 },
+                "model": { "const": "linear" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

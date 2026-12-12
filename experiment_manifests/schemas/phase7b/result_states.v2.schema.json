@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1.phase7b.result_states.v2",
+  "title": "Experiment 1 Checkpoint 3 scientific result states",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "analysis_execution_status",
+    "scientific_purpose",
+    "study_phase_requirement",
+    "dataset_scope",
+    "run_count",
+    "input_feature_schema",
+    "exact_sealed_feature_authority",
+    "technical_validation_scientific_analysis_allowed",
+    "report_layer_calculations_allowed",
+    "result_dependent_fallback_allowed",
+    "result_dependent_model_selection_allowed",
+    "method_voting_allowed",
+    "tost_selectable",
+    "w_tost_selectable",
+    "calculation_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "experiment1_scientific_result_states.v1"
+    },
+    "analysis_execution_status": {"const": "complete"},
+    "scientific_purpose": {
+      "enum": ["PIPELINE_TEST", "MAIN_EXPERIMENT"]
+    },
+    "study_phase_requirement": {
+      "const": "analysis_unlocked_for_MAIN_EXPERIMENT"
+    },
+    "dataset_scope": {"const": "complete_24_run_set"},
+    "run_count": {"const": 24},
+    "input_feature_schema": {"const": "run_feature_manifest.v2"},
+    "exact_sealed_feature_authority": {"const": true},
+    "technical_validation_scientific_analysis_allowed": {"const": false},
+    "report_layer_calculations_allowed": {"const": false},
+    "result_dependent_fallback_allowed": {"const": false},
+    "result_dependent_model_selection_allowed": {"const": false},
+    "method_voting_allowed": {"const": false},
+    "tost_selectable": {"const": false},
+    "w_tost_selectable": {"const": false}
+  }
+}

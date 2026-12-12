@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1_analysis_manifest.v1",
+  "title": "Experiment 1 ordinary scientific analysis manifest",
+  "type": "object",
+  "required": ["schema_version", "analysis_id", "created_at", "purpose", "study_phase", "git_commit", "software_version", "dependency_versions", "analysis_configuration", "experiment_dataset", "accepted_inputs", "processing", "output_files", "warnings", "errors", "execution_status"],
+  "properties": {
+    "schema_version": {"const": "experiment1_analysis_manifest.v1"},
+    "analysis_id": {"pattern": "^analysis_[0-9]{8}_[0-9]{3,}$"},
+    "created_at": {"type": "string", "minLength": 1},
+    "purpose": {"const": "MAIN_EXPERIMENT"},
+    "study_phase": {"type": "string"},
+    "git_commit": {"type": "string"},
+    "software_version": {"type": "string"},
+    "dependency_versions": {"type": "object"},
+    "analysis_configuration": {"type": "object", "required": ["id", "version"]},
+    "experiment_dataset": {"type": "object", "required": ["dataset_id", "manifest_ref"]},
+    "accepted_inputs": {"type": "array", "minItems": 24, "maxItems": 24},
+    "processing": {"type": "object"},
+    "output_files": {"type": "array"},
+    "warnings": {"type": "array"},
+    "errors": {"type": "array"},
+    "execution_status": {"enum": ["complete", "failed"]}
+  }
+}

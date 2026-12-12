@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1.phase7a2.epoch_index.v1",
+  "title": "Phase 7A2 extracted epoch index record",
+  "type": "object",
+  "required": ["schema_version", "run_id", "sequence_index", "condition_hz", "boundary_status", "source_availability", "structural_extractability", "extraction_qc_status", "confirmatory_eligibility", "live", "sd", "phase4b"],
+  "properties": {
+    "schema_version": {"const": "extracted_epoch_index.v1"},
+    "sequence_index": {"type": "integer", "minimum": 0, "maximum": 95},
+    "condition_hz": {"enum": [72, 80, 90, 120]},
+    "boundary_status": {"enum": ["identified", "incomplete", "unidentified", "ambiguous", "corrupt"]},
+    "structural_extractability": {"enum": ["paired_extractable", "live_only_extractable", "sd_only_extractable", "not_extractable"]},
+    "extraction_qc_status": {"enum": ["pass", "fail", "incomplete", "not_evaluable"]},
+    "confirmatory_eligibility": {"enum": ["unresolved_policy", "blocked", "ineligible"]}
+  }
+}

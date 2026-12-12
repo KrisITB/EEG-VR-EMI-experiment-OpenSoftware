@@ -1,0 +1,15 @@
+{
+  "truth_schema": "phase4b_synthetic_alignment_truth_v1",
+  "scenarios": [
+    {
+      "name": "constant_offset_and_latency",
+      "true_clock_offset_seconds": 4.0,
+      "fixed_delivery_latency_seconds": 0.024,
+      "true_observed_intercept_seconds": 4.024,
+      "true_board_drift_ppm": 0.0,
+      "true_host_seconds_per_sd_sample": 0.004,
+      "true_marker_production_indices": [100, 1100, 2100, 3100],
+      "true_delivery_jitter_seconds": [0.0, 0.0, 0.0, 0.0]
+    }
+  ]
+}

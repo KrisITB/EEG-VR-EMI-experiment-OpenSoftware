@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/experiment_sequence_allocation.v1.schema.json",
+  "title": "Complete frozen Experiment 1 sequence allocation",
+  "type": "object",
+  "required": ["schema_version", "allocation_id", "experiment_id", "allocation_status", "allocation_method", "operator_facing_method_name", "technical_method_name", "allocator_version", "within_run_algorithm_version", "candidate_pool_definition", "candidate_pool_digest", "condition_set", "formal_run_count", "reversal_pair_count", "epochs_per_run", "permutations_per_run", "runs", "run_start_permutations", "validation", "source_identity", "generated_at", "approved_at", "approved_by", "allocation_digest"],
+  "properties": {
+    "schema_version": {"const": "experiment_sequence_allocation.v1"},
+    "allocation_id": {"const": "experiment1.sequence_allocation.v1"}, "experiment_id": {"const": "experiment1.v1"},
+    "allocation_status": {"enum": ["generated", "validated", "awaiting_investigator_approval", "approved"]},
+    "allocation_method": {"const": "deterministic_finite_candidate_search"},
+    "operator_facing_method_name": {"const": "Randomized Exhaustive Counterbalanced Palindrome"},
+    "technical_method_name": {"const": "Paired-Reversal Exhaustive Counterbalancing with Session-Level Reversal and Globally Allocated Run Starts"},
+    "allocator_version": {"type": "string"}, "within_run_algorithm_version": {"type": "string"},
+    "candidate_pool_definition": {"type": "object"}, "candidate_pool_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "condition_set": {"const": [72, 80, 90, 120]}, "formal_run_count": {"const": 24},
+    "reversal_pair_count": {"const": 12}, "epochs_per_run": {"const": 96}, "permutations_per_run": {"const": 24},
+    "runs": {"type": "array", "minItems": 12, "maxItems": 12, "items": {"$ref": "#/$defs/run_pair"}},
+    "run_start_permutations": {"type": "array", "minItems": 24, "maxItems": 24, "items": {"$ref": "#/$defs/permutation"}},
+    "validation": {"type": "object"}, "source_identity": {"type": "object"}, "generated_at": {"type": "string"},
+    "approved_at": {"type": ["string", "null"]}, "approved_by": {"type": ["string", "null"]},
+    "allocation_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+  },
+  "$defs": {
+    "permutation": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"enum": [72, 80, 90, 120]}},
+    "flat_sequence": {"type": "array", "minItems": 96, "maxItems": 96, "items": {"enum": [72, 80, 90, 120]}},
+    "permutation_order": {"type": "array", "minItems": 24, "maxItems": 24, "items": {"$ref": "#/$defs/permutation"}},
+    "run_pair": {
+      "type": "object",
+      "required": ["reversal_pair_id", "odd_run_number", "even_run_number", "odd_run_slot_id", "even_run_slot_id", "assigned_seed", "seed_provenance", "odd_permutation_order", "odd_flat_sequence", "even_permutation_order", "even_flat_sequence", "odd_starting_permutation", "even_starting_permutation", "odd_permutation_order_digest", "even_permutation_order_digest", "odd_flat_sequence_digest", "even_flat_sequence_digest", "within_run_validation", "session_reversal_valid"],
+      "properties": {
+        "reversal_pair_id": {"type": "string"}, "odd_run_number": {"type": "integer"}, "even_run_number": {"type": "integer"},
+        "odd_run_slot_id": {"type": "string"}, "even_run_slot_id": {"type": "string"}, "assigned_seed": {"type": "string"},
+        "seed_provenance": {"type": "object"}, "odd_permutation_order": {"$ref": "#/$defs/permutation_order"},
+        "odd_flat_sequence": {"$ref": "#/$defs/flat_sequence"}, "even_permutation_order": {"$ref": "#/$defs/permutation_order"},
+        "even_flat_sequence": {"$ref": "#/$defs/flat_sequence"}, "odd_starting_permutation": {"$ref": "#/$defs/permutation"},
+        "even_starting_permutation": {"$ref": "#/$defs/permutation"}, "odd_permutation_order_digest": {"type": "string"},
+        "even_permutation_order_digest": {"type": "string"}, "odd_flat_sequence_digest": {"type": "string"},
+        "even_flat_sequence_digest": {"type": "string"}, "within_run_validation": {"type": "object"},
+        "session_reversal_valid": {"const": true}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

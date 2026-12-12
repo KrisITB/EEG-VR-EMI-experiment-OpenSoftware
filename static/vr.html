@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EEG-VR EMI — Visual Paradigm (Slave Display)</title>
+    <meta name="description" content="WebXR slave display for EEG visual evoked potential experiments.">
+
+    <script src="/vendor/aframe-1.4.2.min.js"></script>
+    <style>
+        /* Full-screen WebXR enter target for ADB-driven headset launch. */
+        .a-enter-vr-button {
+            width: 100vw !important;
+            height: 100vh !important;
+            position: absolute !important;
+            z-index: 9999 !important;
+            top: 0; left: 0;
+            opacity: 0.01;
+        }
+    </style>
+    <script src="vr_sequence.js"></script>
+    <script src="vr_refresh.js"></script>
+    <script src="vr_runner.js"></script>
+    <script src="vr_aframe.js"></script>
+    <link rel="stylesheet" href="/vendor/fonts/fonts.css">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Inter', system-ui, sans-serif; background: #000; }
+
+        .hud-overlay {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+            pointer-events: none; padding: 16px; display: flex; justify-content: space-between; align-items: flex-start;
+        }
+        .hud-panel {
+            background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px; padding: 12px 18px; color: #fff; pointer-events: auto; transition: all 0.3s ease;
+        }
+        .hud-title { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.5); margin-bottom: 4px; }
+        .state-indicator { display: flex; align-items: center; gap: 8px; }
+        .state-swatch { width: 24px; height: 24px; border-radius: 6px; border: 2px solid rgba(255, 255, 255, 0.3); transition: background 0.15s ease, border-color 0.15s ease; }
+        .state-label { font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 600; }
+
+        .ws-status { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #fb7185; margin-top: 4px; }
+        .ws-status.connected { color: #34d399; }
+        .immersive-tap-target {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            background: rgba(0, 0, 0, 0.35);
+            color: #ffffff;
+            font: 700 28px system-ui, sans-serif;
+            cursor: pointer;
+        }
+        .immersive-tap-target.hidden { display: none; }
+    </style>
+</head>
+<body>
+    <script>
+        AFRAME.registerComponent('noise-overlay', {
+            schema: {enabled: {type: 'boolean', default: false}},
+            init: function () {
+                this.canvas = document.createElement('canvas');
+                this.canvas.width = 256;
+                this.canvas.height = 256;
+                this.ctx = this.canvas.getContext('2d');
+                this.texture = new THREE.CanvasTexture(this.canvas);
+                this.texture.magFilter = THREE.NearestFilter;
+
+                const geometry = new THREE.SphereGeometry(49, 32, 32);
+                const material = new THREE.MeshBasicMaterial({
+                    map: this.texture,
+                    transparent: true,
+                    opacity: 0.5,
+                    side: THREE.BackSide
+                });
+                this.mesh = new THREE.Mesh(geometry, material);
+                this.el.setObject3D('mesh', this.mesh);
+            },
+            tick: function () {
+                if (!this.data.enabled) {
+                    this.mesh.visible = false;
+                    return;
+                }
+                this.mesh.visible = true;
+                const imgData = this.ctx.getImageData(0,0,256,256);
+                const data = imgData.data;
+                for(let i=0; i<data.length; i += 4){
+                    data[i] = Math.floor(Math.random() * 256);
+                    data[i + 1] = Math.floor(Math.random() * 256);
+                    data[i + 2] = Math.floor(Math.random() * 256);
+                    data[i + 3] = 255;
+                }
+                this.ctx.putImageData(imgData, 0, 0);
+                this.texture.needsUpdate = true;
+            }
+        });
+    </script>
+
+    <button class="immersive-tap-target" id="immersiveTapTarget" type="button">Enter Immersive</button>
+
+    <a-scene id="vrScene" background="color: #000000" vr-mode-ui="enabled: true" renderer="antialias: false; colorManagement: false" fog="type: none" telemetry-tracker stimulus-timer>
+        <a-entity id="cameraRig" position="0 1.6 0">
+            <a-camera id="camera" look-controls wasd-controls="enabled: false"></a-camera>
+        </a-entity>
+        <a-sphere id="surroundSphere" radius="50" material="color: #000000; shader: flat; side: back" position="0 0 0"></a-sphere>
+        <a-entity id="noiseOverlay" noise-overlay="enabled: false"></a-entity>
+        <a-entity id="evidenceOverlay" position="0 1.6 -3" visible="false">
+            <a-plane width="4.6" height="2.5" color="#FFFFFF" material="shader: flat"></a-plane>
+            <a-text id="evidenceOverlayText" font="/vendor/fonts/Roboto-msdf.json" position="-2.05 0 0.01" width="4.1" color="#000000" align="left" baseline="center" value=""></a-text>
+        </a-entity>
+    </a-scene>
+
+    <div class="hud-overlay">
+        <div class="hud-panel">
+            <div class="hud-title">Connection</div>
+            <div class="ws-status" id="wsStatus">Connecting...</div>
+        </div>
+        <div class="hud-panel">
+            <div class="hud-title">Current State</div>
+            <div class="state-indicator">
+                <div class="state-swatch" id="stateSwatch" style="background: #000"></div>
+                <span class="state-label" id="stateLabel">#000000</span>
+            </div>
+            <div class="hud-title" style="margin-top: 8px;">Target Rate</div>
+            <div class="state-label" id="stateHz">-- Hz</div>
+            <div class="hud-title" style="margin-top: 8px;">Noise Overlay</div>
+            <div class="state-label" id="noiseLabel">OFF</div>
+        </div>
+    </div>
+
+    <script>
+        const scene = document.getElementById('vrScene');
+        const sphere = document.getElementById('surroundSphere');
+        const noiseOverlay = document.getElementById('noiseOverlay');
+        const evidenceOverlay = document.getElementById('evidenceOverlay');
+        const evidenceOverlayText = document.getElementById('evidenceOverlayText');
+        const stateLabel = document.getElementById('stateLabel');
+        const stateSwatch = document.getElementById('stateSwatch');
+        const noiseLabel = document.getElementById('noiseLabel');
+        const wsStatus = document.getElementById('wsStatus');
+        const stateHz = document.getElementById('stateHz');
+        const immersiveTapTarget = document.getElementById('immersiveTapTarget');
+        const config = window.stimulusConfig || { mode: 'sandbox', sessionId: '', rate: 90 };
+        const refreshEvidenceClient = new window.QuestRefreshEvidence.QuestRefreshEvidenceClient({
+            getWebSocket: () => window.vrWs,
+        });
+        window.questRefreshEvidenceClient = refreshEvidenceClient;
+        let refreshRetainedActive = false;
+
+        function browserLifecycleEvidence() {
+            return {
+                document_visible: document.visibilityState === 'visible',
+                immersive_session_active: Boolean(scene.is('vr-mode') && scene.renderer?.xr?.getSession()),
+                xr_callbacks_active: Boolean(scene.is('vr-mode')),
+                scene_visual_state: stateLabel.textContent,
+            };
+        }
+
+        // Telemetry Data
+        let telemetry = {
+            model: 'Unknown VR Headset',
+            refresh_rate: 0,
+            frame_drops: 0
+        };
+
+        let lastTime = performance.now();
+        let expectedInterval = 1000 / 90; // Assume 90Hz default
+        let requestedRate = config.rate || 90;
+
+        function colorForState(state) {
+            if (state === 'GRAY') return '#808080';
+            if (state === 'RED') return '#ff0000';
+            if (state === 'YELLOW') return '#ffff00';
+            if (state === 'WHITE') return '#ffffff';
+            return '#000000';
+        }
+
+        window.applyVisualState = function(state) {
+            const normalized = (state || 'BLACK').toUpperCase();
+            if (normalized === 'NOISE') {
+                sphere.setAttribute('material', `shader: tv-static; time: ${performance.now()}`);
+                scene.setAttribute('background', 'color: transparent');
+                noiseOverlay.setAttribute('noise-overlay', `enabled: true`);
+                noiseLabel.textContent = 'ON';
+                stateLabel.textContent = 'NOISE';
+                stateSwatch.style.background = '#777';
+                return;
+            }
+
+            const color = colorForState(normalized);
+            noiseOverlay.setAttribute('noise-overlay', `enabled: false`);
+            noiseLabel.textContent = 'OFF';
+            scene.setAttribute('background', `color: ${color}`);
+            sphere.setAttribute('material', `color: ${color}; shader: flat; side: back`);
+            stateLabel.textContent = normalized;
+            stateSwatch.style.background = color;
+        }
+
+        function evidenceOverlayShowing() {
+            // What renders: the entity's own object3D visibility, else its attribute.
+            if(evidenceOverlay.object3D) return evidenceOverlay.object3D.visible === true;
+            const attribute = evidenceOverlay.getAttribute('visible');
+            return attribute === true || attribute === 'true';
+        }
+
+        function applyEvidenceOverlay(message) {
+            window.applyVisualState('WHITE');
+            const visible = message && message.visible === true;
+            evidenceOverlay.setAttribute('visible', visible);
+            if(!visible) {
+                evidenceOverlayText.setAttribute('value', '');
+                return;
+            }
+            const evidence = message.evidence || {};
+            const lines = [
+                `Run: ${String(evidence.run_id || '--')}`,
+                `Epoch: ${String(evidence.sequence_index ?? '--')}`,
+                `Requested refresh: ${String(evidence.requested_refresh_rate_hz ?? '--')} Hz`,
+                `WebXR: ${String(evidence.webxr_outcome || '--')}`,
+                `ADB active mode: ${String(evidence.adb_active_mode_hz ?? '--')} Hz`,
+                `Board clock: ${String(evidence.board_time_capability_mode || '--')}`,
+                `Synchronization: ${String(evidence.synchronization_readiness || '--')}`,
+            ];
+            evidenceOverlayText.setAttribute('value', lines.join('\n'));
+        }
+
+        function setTargetRate(rate, applyToSession = true) {
+            requestedRate = Number(rate);
+            stateHz.textContent = `${requestedRate} Hz`;
+            const xrSession = scene.renderer && scene.renderer.xr ? scene.renderer.xr.getSession() : null;
+            if (applyToSession && xrSession && xrSession.updateTargetFrameRate) {
+                try {
+                    xrSession.updateTargetFrameRate(requestedRate);
+                } catch(e) {
+                    console.warn("Could not update target frame rate", e);
+                }
+            }
+        }
+
+        async function loadBackendStimulusPayload() {
+            const api = window.VrStimulusSequence;
+            if (!api || !api.loadAliasingStimulusPayload || !api.isAliasingProtocol(config.hypothesisName)) return;
+            try {
+                const payload = await api.loadAliasingStimulusPayload(config, window.fetch.bind(window));
+                const firstCondition = config.sequence && config.sequence.length ? config.sequence[0] : null;
+                if (firstCondition && firstCondition.rate_hz) {
+                    setTargetRate(firstCondition.rate_hz, config.mode !== 'protocol');
+                }
+                console.info(`Loaded H1 aliasing stimulus payload: ${payload.sequence.length} epochs`);
+            } catch (error) {
+                console.error('Could not load H1 aliasing stimulus payload', error);
+                wsStatus.textContent = 'Stimulus payload unavailable';
+            }
+        }
+
+        // Honor URL-driven sandbox states immediately; protocol conditions start with markers.
+        const initialCondition = config.sequence && config.sequence.length ? config.sequence[0] : null;
+        const initialState = config.mode === 'protocol'
+            ? 'BLACK'
+            : ((initialCondition && initialCondition.visual_state) || (config.colors && config.colors[0]) || 'BLACK');
+        window.applyVisualState(initialState);
+        setTargetRate(requestedRate, config.mode !== 'protocol');
+        const backendStimulusReady = loadBackendStimulusPayload();
+
+        async function enterImmersive(event) {
+            if (event) event.preventDefault();
+            try {
+                const aframeEnterButton = document.querySelector('.a-enter-vr-button');
+                if (aframeEnterButton) {
+                    aframeEnterButton.click();
+                    return;
+                }
+                if (scene.enterVR) {
+                    await scene.enterVR();
+                }
+            } catch (e) {
+                console.warn('Could not enter immersive mode', e);
+            }
+        }
+
+        immersiveTapTarget.addEventListener('click', enterImmersive);
+
+        // report this page's own state to the server, so
+        // `enter_immersive_verified` can tap the button where it ACTUALLY
+        // is (never a fixed coordinate) and only report success once THIS
+        // page confirms a started WebXR session -- never inferred from ADB
+        // alone. Best-effort: a failed report must never break the page.
+        // ("preferably") echo the launch URL's own
+        // `_imm_nonce` (if the server attached one for this attempt) on every
+        // report, so the server can additionally require the report to name
+        // THIS attempt, not just be freshly timestamped.
+        const immersiveAttemptNonce = new URLSearchParams(location.search).get('_imm_nonce') || null;
+
+        function postPageReport(fields) {
+            try {
+                fetch('/api/quest/page_report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ attempt_nonce: immersiveAttemptNonce, ...fields }),
+                    keepalive: true,
+                }).catch(() => {});
+            } catch (e) { /* best-effort */ }
+        }
+
+        function reportImmersiveButtonRect() {
+            if (!immersiveTapTarget || immersiveTapTarget.classList.contains('hidden')) return;
+            const rect = immersiveTapTarget.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            postPageReport({
+                button_rect: {
+                    x: rect.left,
+                    y: rect.top,
+                    width: rect.width,
+                    height: rect.height,
+                    window_width: window.innerWidth,
+                    window_height: window.innerHeight,
+                },
+            });
+        }
+
+        window.addEventListener('resize', reportImmersiveButtonRect);
+        reportImmersiveButtonRect();
+        // Keep the reported position fresh while the button is on screen --
+        // a verified-entry attempt clears any prior report before it starts,
+        // so it needs a FRESH report, not just the one at page load.
+        setInterval(reportImmersiveButtonRect, 500);
+
+        // Detect VR enter to update model/hz
+        scene.addEventListener('enter-vr', () => {
+            immersiveTapTarget.classList.add('hidden');
+            const xrSession = scene.renderer.xr.getSession();
+            // only post "started" when there IS an
+            // xrSession -- `enter-vr` can fire for a non-immersive/2D "VR
+            // mode UI" transition in some browsers, and reporting "started"
+            // then would falsely confirm a WebXR session that never began.
+            if (xrSession) {
+                refreshEvidenceClient.bindSession(xrSession);
+                if (xrSession.frameRate) {
+                    telemetry.refresh_rate = Math.round(xrSession.frameRate);
+                    expectedInterval = 1000 / telemetry.refresh_rate;
+                }
+                setTargetRate(requestedRate, config.mode !== 'protocol');
+                // Try to guess model from User Agent or XR session
+                const ua = navigator.userAgent;
+                if (ua.includes("Quest") || ua.includes("OculusBrowser") || ua.includes("Oculus")) telemetry.model = "Meta Quest";
+                else if (ua.includes("Pico")) telemetry.model = "Pico Neo";
+                else if (ua.includes("Valve")) telemetry.model = "Valve Index";
+                else telemetry.model = "Generic WebXR Headset";
+
+                postPageReport({ xr_session_state: 'started', refresh_rate_hz: xrSession.frameRate || null });
+                if (!xrSession.frameRate) {
+                    // `frameRate` can be unavailable at the instant `enter-vr`
+                    // fires; re-report shortly after once the session has
+                    // settled. The server keeps waiting until a report
+                    // carries a positive `refresh_rate_hz`, so this is what
+                    // actually satisfies that wait.
+                    setTimeout(() => {
+                        postPageReport({ xr_session_state: 'started', refresh_rate_hz: xrSession.frameRate || null });
+                    }, 500);
+                }
+            }
+        });
+
+        scene.addEventListener('exit-vr', () => {
+            immersiveTapTarget.classList.remove('hidden');
+            refreshEvidenceClient.bindSession(null);
+            postPageReport({ xr_session_state: 'ended' });
+        });
+
+        // Simple frame drop detection
+        AFRAME.registerComponent('telemetry-tracker', {
+            tick: function (time, timeDelta) {
+                if (!scene.is('vr-mode')) return;
+
+                // If frame took much longer than expected (e.g. 50% longer), count as drop
+                if (timeDelta > expectedInterval * 1.5) {
+                    telemetry.frame_drops++;
+                }
+
+            }
+        });
+        scene.setAttribute('telemetry-tracker', '');
+
+        function connectWS() {
+            const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+            const ws = new WebSocket(`${proto}://${location.host}/ws/eeg`);
+            window.vrWs = ws;
+
+            ws.onopen = () => {
+                wsStatus.textContent = 'Connected';
+                wsStatus.classList.add('connected');
+                ws.send(JSON.stringify({
+                    type: 'register',
+                    role: 'vr',
+                    session_id: config.sessionId,
+                    mode: config.mode,
+                    hypothesis_name: config.hypothesisName || null,
+                    refresh_evidence_client_version: window.QuestRefreshEvidence.CLIENT_VERSION || null
+                }));
+
+                // Send telemetry loop
+                setInterval(() => {
+                    if (ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify({
+                            type: 'vr_telemetry',
+                            session_id: config.sessionId,
+                            mode: config.mode,
+                            hypothesis_name: config.hypothesisName || null,
+                            model: telemetry.model,
+                            refresh_rate: telemetry.refresh_rate,
+                            frame_drops: telemetry.frame_drops,
+                            activeRate: requestedRate,
+                            activeColor: stateLabel.textContent
+                        }));
+                    }
+                }, 1000);
+                setInterval(() => {
+                    if(refreshRetainedActive) refreshEvidenceClient.retainedEvidence(browserLifecycleEvidence());
+                }, 500);
+            };
+
+            ws.onmessage = (evt) => {
+                try {
+                    const data = JSON.parse(evt.data);
+                    if(data.type === 'vr_browser_registered.v1') {
+                        refreshEvidenceClient.registerBrowser(data);
+                    } else if(data.type === 'quest_refresh_request.v1') {
+                        const xrSession = scene.renderer && scene.renderer.xr ? scene.renderer.xr.getSession() : null;
+                        // A provider, re-read at each emit: the scene state is reported as it
+                        // is when the evidence is sent, never a snapshot from request arrival.
+                        refreshEvidenceClient.handleRequest(data, xrSession, browserLifecycleEvidence);
+                    } else if(data.type === 'quest_refresh_state.v1') {
+                        const retainedWasOpen = refreshRetainedActive;
+                        refreshRetainedActive = window.QuestRefreshEvidence.retainedWindowOpen(data);
+                        // v6 start-edge guard: the page's own receipt of the open message.
+                        if(refreshRetainedActive && !retainedWasOpen) refreshEvidenceClient.markRetainedWindowOpened();
+                    } else if(data.type === 'quest_refresh_adherence.v1') {
+                        const retainedWasActive = refreshRetainedActive;
+                        // pm297 F2: the window stays open until its label is final.
+                        refreshRetainedActive = window.QuestRefreshEvidence.retainedWindowOpen(data);
+                        if(refreshRetainedActive && !retainedWasActive) refreshEvidenceClient.markRetainedWindowOpened();
+                        // R-05: closing the window sends the closing flush and a marker.
+                        if(!refreshRetainedActive && retainedWasActive) refreshEvidenceClient.closeRetainedWindow();
+                        else if(!refreshRetainedActive) refreshEvidenceClient.flushCallbacks();
+                    } else if (data.type === 'protocol_condition') {
+                        if (data.session_id && config.sessionId && data.session_id !== config.sessionId) return;
+                        const runner = scene.stimulusRunner;
+                        const xrSession = scene.renderer && scene.renderer.xr ? scene.renderer.xr.getSession() : null;
+                        if (runner && runner.applyProtocolCommand) {
+                            runner.applyProtocolCommand(
+                                data,
+                                xrSession,
+                                window.applyVisualState,
+                                (rate, state) => {
+                                    setTargetRate(rate, data.refresh_managed !== true);
+                                    telemetry.refresh_rate = telemetry.refresh_rate || Number(rate) || 0;
+                                    stateLabel.textContent = state;
+                                },
+                                (ack) => {
+                                    if (ws.readyState === WebSocket.OPEN) {
+                                        ws.send(JSON.stringify(ack));
+                                    }
+                                }
+                            );
+                        }
+                    } else if (data.type === 'protocol_blackout') {
+                        if (data.session_id && config.sessionId && data.session_id !== config.sessionId) return;
+                        window.applyVisualState('BLACK');
+                    } else if (data.type === 'protocol_evidence_overlay.v1') {
+                        if (data.session_id && config.sessionId && data.session_id !== config.sessionId) return;
+                        applyEvidenceOverlay(data);
+                        // G6: confirm a numbered hide only after the scene has rendered
+                        // two frames with the panel hidden (scene frame loop, not window
+                        // rAF), with the panel state the page reads then. No frames: no ACK.
+                        if (data.visible === false && data.ack_condition_id && window.vrSceneFrameWaiters
+                            && window.VrStimulusRunner && window.VrStimulusRunner.evidenceOverlayHiddenAck) {
+                            const hiddenAppliedPageMs = performance.now();
+                            window.vrSceneFrameWaiters.add(2, () => {
+                                const hiddenAck = window.VrStimulusRunner.evidenceOverlayHiddenAck(
+                                    data, evidenceOverlayShowing(), config.sessionId,
+                                    { hiddenAppliedPageMs, framesRenderedAfterHide: 2 },
+                                );
+                                if (hiddenAck && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(hiddenAck));
+                            });
+                        }
+                    } else if (data.type === 'vr_cmd') {
+                        if (data.session_id && config.sessionId && data.session_id !== config.sessionId) return;
+                        if (data.action === 'stop') {
+                            const runner = scene.stimulusRunner;
+                            if (runner) runner.completed = true;
+                            window.applyVisualState('BLACK');
+                        }
+                        if (data.action === 'exit_immersive') {
+                            // Leave WebXR only: the page stays loaded and the browser is untouched.
+                            const xrToEnd = scene.renderer && scene.renderer.xr ? scene.renderer.xr.getSession() : null;
+                            if (xrToEnd && typeof xrToEnd.end === 'function') {
+                                Promise.resolve(xrToEnd.end()).catch(() => {});
+                            }
+                        }
+                        if (data.action === 'set_color' && data.color) {
+                            if (data.visual_state) {
+                                window.applyVisualState(data.visual_state);
+                            } else {
+                                noiseOverlay.setAttribute('noise-overlay', `enabled: false`);
+                                noiseLabel.textContent = 'OFF';
+                                scene.setAttribute('background', `color: ${data.color}`);
+                                sphere.setAttribute('material', `color: ${data.color}; shader: flat; side: back`);
+                                stateLabel.textContent = data.color.toUpperCase();
+                                stateSwatch.style.background = data.color;
+                            }
+                        }
+                        if (data.action === 'start_noise') {
+                            window.applyVisualState('NOISE');
+                        }
+                        if (data.action === 'stop_noise') {
+                            window.applyVisualState('BLACK');
+                        }
+                        if (data.action === 'set_rate' && data.rate_hz) {
+                            setTargetRate(data.rate_hz);
+                        }
+                    }
+                } catch (e) {}
+            };
+
+            ws.onclose = () => {
+                wsStatus.textContent = 'Disconnected';
+                wsStatus.classList.remove('connected');
+                setTimeout(connectWS, 3000);
+            };
+        }
+
+        connectWS();
+    </script>
+</body>
+</html>

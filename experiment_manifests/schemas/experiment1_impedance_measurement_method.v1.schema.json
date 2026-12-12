@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1_impedance_measurement_method.v1.schema.json",
+  "title": "Experiment 1 impedance measurement method authority",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "method_id", "schema_version", "status", "description", "compatibility_target",
+    "tested_side", "source_authorities", "firmware_identity_required",
+    "passive_fixture_validation", "pinned_gui_comparison", "watermelon_confirmation",
+    "investigator_approval", "effective_timestamp", "methodology_reference", "digest"
+  ],
+  "properties": {
+    "method_id": {"const": "experiment1.openbci_gui_v6_0_0_beta_1_impedance_compatibility.v1"},
+    "schema_version": {"enum": ["experiment1_impedance_measurement_method_authority.v1", "experiment1_test_only_impedance_measurement_method_authority.v1"]},
+    "status": {"enum": ["candidate", "approved", "rejected", "superseded"]},
+    "approval_basis": {"enum": [null, "empirical_validation", "approved_without_empirical_validation"]},
+    "description": {"type": "string", "minLength": 1},
+    "compatibility_target": {"type": "string", "minLength": 1},
+    "tested_side": {"const": "N"},
+    "source_authorities": {
+      "type": "object", "additionalProperties": false,
+      "required": ["openbci_gui", "openbci_gui_impedance_settings", "experiment_brainflow", "gui_brainflow"],
+      "properties": {
+        "openbci_gui": {"$ref": "#/$defs/openbciGui"},
+        "openbci_gui_impedance_settings": {"$ref": "#/$defs/openbciGuiImpedanceSettings"},
+        "experiment_brainflow": {"$ref": "#/$defs/experimentBrainflow"},
+        "gui_brainflow": {"$ref": "#/$defs/guiBrainflow"}
+      }
+    },
+    "firmware_identity_required": {"const": true},
+    "passive_fixture_validation": {"$ref": "#/$defs/validation"},
+    "pinned_gui_comparison": {"$ref": "#/$defs/validation"},
+    "watermelon_confirmation": {"$ref": "#/$defs/validation"},
+    "investigator_approval": {
+      "type": "object", "additionalProperties": false,
+      "required": ["approved", "approved_by", "approved_at"],
+      "properties": {
+        "approved": {"type": "boolean"},
+        "approved_by": {"type": ["string", "null"]},
+        "approved_at": {"type": ["string", "null"], "format": "date-time"}
+      }
+    },
+    "effective_timestamp": {"type": ["string", "null"], "format": "date-time"},
+    "methodology_reference": {"type": "string", "minLength": 1},
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "test_only": {"type": "boolean"}
+  },
+  "$defs": {
+    "validation": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["status", "evidence_ref"],
+          "properties": {
+            "status": {"enum": ["not_completed", "passed", "failed"]},
+            "evidence_ref": {"type": ["string", "null"]}
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["status", "evidence_ref", "reason"],
+          "properties": {
+            "status": {"enum": ["not_performed"]},
+            "evidence_ref": {"type": "null"},
+            "reason": {"type": "string", "minLength": 1}
+          }
+        }
+      ]
+    },
+    "openbciGui": {
+      "const": {"version": "v6.0.0-beta.1", "commit": "d8543aafe2eea9d5f1394502d88bc11f43636021"}
+    },
+    "openbciGuiImpedanceSettings": {
+      "const": {"version": "446d51a", "commit": "446d51a169ad6f7595b41ae01acc9bf45382159f"}
+    },
+    "experimentBrainflow": {
+      "const": {"version": "5.22.2", "commit": "bf1dbb3fe5c689bff6ac1f6f870da2f9f039aba5"}
+    },
+    "guiBrainflow": {
+      "const": {"version": "5.10.0", "commit": "d71b4cabe8f7bc4c1cda21a5ead404f0c56e00be"}
+    }
+  }
+}

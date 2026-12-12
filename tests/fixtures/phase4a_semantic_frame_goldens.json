@@ -1,0 +1,31 @@
+{
+  "alphabet": "9()_oOfghklnNM,.",
+  "protocol_version": 2,
+  "run_tag_hex": "0011223344556677",
+  "frames": {
+    "run_start": {
+      "frame_type": 1,
+      "event_id": 16909060,
+      "payload_hex": "0011223344556677",
+      "checksum_hex": "c485",
+      "raw_hex": "a5010201020304080011223344556677c4855a",
+      "encoded_ascii": "lO9(9)9(9)9_9o9h99(())__ooOOffggNohOOl"
+    },
+    "run_end": {
+      "frame_type": 2,
+      "event_id": 16909061,
+      "payload_hex": "0011223344556677",
+      "checksum_hex": "48e5",
+      "raw_hex": "a502020102030508001122334455667748e55a",
+      "encoded_ascii": "lO9)9)9(9)9_9O9h99(())__ooOOffggoh,OOl"
+    },
+    "condition_onset": {
+      "frame_type": 3,
+      "event_id": 16909062,
+      "payload_hex": "030011002200",
+      "checksum_hex": "285d",
+      "raw_hex": "a503020102030606030011002200285d5a",
+      "encoded_ascii": "lO9_9)9(9)9_9f9f9_99((99))99)hOMOl"
+    }
+  }
+}

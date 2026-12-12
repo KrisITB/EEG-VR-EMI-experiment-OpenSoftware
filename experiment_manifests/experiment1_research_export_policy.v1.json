@@ -1,0 +1,21 @@
+{
+  "schema_version": "research_export_policy.v1",
+  "policy_id": "experiment1_interoperable_research_export.v1",
+  "role": "sealed_serialization_organization_and_release_packaging_only",
+  "scientific_calculations_allowed": false,
+  "evidence_classes": [
+    "MAIN_EXPERIMENT",
+    "PIPELINE_TEST_SYNTHETIC",
+    "TECHNICAL_VALIDATION_QC"
+  ],
+  "profile_ids": [
+    "experiment1_export_analysis_ready.v1",
+    "experiment1_export_full_reproduction.v1",
+    "experiment1_export_synthetic_validation.v1",
+    "experiment1_export_technical_validation_qc.v1"
+  ],
+  "missing_value_rule": "not_available_in_sealed_source",
+  "stable_sorting_policy_id": "experiment1_export_stable_sorting.v1",
+  "float_serialization_policy_id": "python_float64_round_trip_repr.v1",
+  "privacy_policy_id": "experiment1_export_privacy_omit_or_separately_sanitize.v1"
+}

@@ -1,0 +1,6 @@
+# Optional presentation/review toolchain. Not required for acquisition,
+# scientific analysis, or core HTML/Markdown/TeX report publication.
+svglib==2.2.0
+ReportLab==5.0.0
+lxml==6.1.1
+pypdf==6.16.1

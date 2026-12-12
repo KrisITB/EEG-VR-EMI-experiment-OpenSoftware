@@ -1,0 +1,5 @@
+{
+  "schema": "operational_qc_sample.v1",
+  "active_source": "hardware",
+  "test_fixture": true
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1_qc.v1.schema.json",
+  "title": "Experiment 1 ordinary QC record",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "run_id", "attempt_id", "purpose", "evaluated_at", "evaluator_version", "input_manifest", "raw_checksums", "hard_invariant_checks", "threshold_checks", "impedance", "warnings", "errors", "overall_status", "exclusion_reasons", "reviewer", "decision_at", "required_authorities"],
+  "properties": {
+    "schema_version": {"const": "experiment1_qc.v1"},
+    "run_id": {"type": "string", "pattern": "^run_[0-9]{3}$"},
+    "attempt_id": {"type": "string", "pattern": "^attempt_[0-9]{2,}$"},
+    "purpose": {"enum": ["MAIN_EXPERIMENT", "TECHNICAL_VALIDATION", "PIPELINE_TEST"]},
+    "evaluated_at": {"type": "string", "minLength": 1},
+    "evaluator_version": {"type": "string", "minLength": 1},
+    "input_manifest": {"const": "run_manifest.json"},
+    "raw_checksums": {"type": "array"},
+    "hard_invariant_checks": {"type": "object"},
+    "threshold_checks": {"type": "object"},
+    "impedance": {"type": ["object", "null"]},
+    "warnings": {"type": "array"},
+    "errors": {"type": "array"},
+    "overall_status": {"enum": ["passed", "failed", "blocked_pending_thresholds", "not_evaluable"]},
+    "exclusion_reasons": {"type": "array"},
+    "reviewer": {"type": ["string", "null"]},
+    "decision_at": {"type": ["string", "null"]},
+    "required_authorities": {"type": "object"}
+  }
+}

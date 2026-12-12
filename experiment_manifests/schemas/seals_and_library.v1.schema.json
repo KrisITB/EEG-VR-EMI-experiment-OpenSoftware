@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/seals_and_library.v1.schema.json",
+  "title": "Foundation seal, revision, and mutable-library schemas",
+  "$defs": {
+    "acquisition_core_seal": {"$ref": "#/$defs/seal", "title": "acquisition_core_seal.v1"},
+    "run_bundle_seal": {"$ref": "#/$defs/seal", "title": "run_bundle_seal.v1"},
+    "seal": {
+      "type": "object",
+      "required": ["schema_version", "seal_id", "experiment_id", "run_id", "artifact_inventory", "artifact_inventory_digest", "seal_status", "scientific_validity", "created_at", "parent_seal_id", "seal_digest"],
+      "properties": {
+        "schema_version": {"enum": ["acquisition_core_seal.v1", "run_bundle_seal.v1"]}, "seal_id": {"type": "string"},
+        "experiment_id": {"type": "string"}, "run_id": {"type": "string"}, "artifact_inventory": {"type": "object"},
+        "artifact_inventory_digest": {"type": "string"}, "seal_status": {"type": "string"},
+        "scientific_validity": {"type": "string"}, "created_at": {"type": "string"},
+        "parent_seal_id": {"type": ["string", "null"]}, "seal_digest": {"type": "string"}
+      }, "additionalProperties": false
+    },
+    "bundle_revision": {
+      "type": "object", "required": ["schema_version", "bundle_revision_id", "run_id", "revision_number", "seal_id", "parent_bundle_revision_id", "reason", "created_at"],
+      "properties": {"schema_version": {"const": "bundle_revision.v1"}, "bundle_revision_id": {"type": "string"}, "run_id": {"type": "string"}, "revision_number": {"type": "integer", "minimum": 1}, "seal_id": {"type": "string"}, "parent_bundle_revision_id": {"type": ["string", "null"]}, "reason": {"type": "string"}, "created_at": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "library_metadata": {
+      "type": "object", "required": ["schema_version", "run_id", "latest_bundle_revision_id", "display_name", "tags", "notes", "updated_at"],
+      "properties": {"schema_version": {"const": "library_metadata.v1"}, "run_id": {"type": "string"}, "latest_bundle_revision_id": {"type": "string"}, "display_name": {"type": ["string", "null"]}, "tags": {"type": "array", "items": {"type": "string"}}, "notes": {"type": ["string", "null"]}, "updated_at": {"type": "string"}},
+      "additionalProperties": false
+    }
+  }
+}

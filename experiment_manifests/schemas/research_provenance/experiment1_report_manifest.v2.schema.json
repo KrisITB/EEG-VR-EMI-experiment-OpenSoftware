@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1_report_manifest.v2.schema.json",
+  "title": "Experiment 1 current-method ordinary report manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "report_id", "created_at", "completed_at", "analysis", "software", "renderer", "report_configuration", "source_state", "output_formats", "output_files", "figure_files", "markings", "repeats_report_id", "warnings", "errors", "execution_status"],
+  "properties": {
+    "schema_version": {"const": "experiment1_report_manifest.v2"},
+    "report_id": {"type": "string", "pattern": "^report_[0-9]{8}_[0-9]{3}$"},
+    "created_at": {"type": "string", "minLength": 1},
+    "completed_at": {"type": ["string", "null"]},
+    "analysis": {
+      "type": "object", "additionalProperties": false,
+      "required": ["analysis_id", "analysis_manifest_ref", "analysis_purpose", "analysis_execution_status"],
+      "properties": {
+        "analysis_id": {"type": "string", "pattern": "^analysis_[0-9]{8}_[0-9]{3}$"},
+        "analysis_manifest_ref": {"type": "string", "pattern": "^analyses/experiment1/analysis_[0-9]{8}_[0-9]{3}/analysis_manifest.json$"},
+        "analysis_purpose": {"type": ["string", "null"]},
+        "analysis_execution_status": {"type": ["string", "null"]}
+      }
+    },
+    "software": {
+      "type": "object", "additionalProperties": false,
+      "required": ["git_commit", "software_version"],
+      "properties": {"git_commit": {"type": "string"}, "software_version": {"const": "experiment1-current-method-report-v2"}}
+    },
+    "renderer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["renderer_id", "renderer_version"],
+      "properties": {"renderer_id": {"const": "experiment1_scientific_report_renderer.v2"}, "renderer_version": {"const": "2"}}
+    },
+    "report_configuration": {
+      "type": "object", "additionalProperties": false,
+      "required": ["report_config_id", "report_config_version"],
+      "properties": {"report_config_id": {"const": "experiment1_scientific_report.v2"}, "report_config_version": {"const": "2"}}
+    },
+    "source_state": {"type": "object", "properties": {"scientific_purpose": {"type": "string", "minLength": 1}, "required_report_markings": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}}},
+    "output_formats": {"type": "array", "items": {"enum": ["html", "markdown", "tex", "pdf"]}, "uniqueItems": true},
+    "output_files": {"type": "array", "items": {"$ref": "#/$defs/outputFile"}},
+    "figure_files": {"type": "array", "items": {"$ref": "#/$defs/figureFile"}},
+    "pdf": {"type": "object", "additionalProperties": false, "required": ["status", "presentation_derivative", "scientific_authority", "converter_versions", "compiler", "figure_derivatives"], "properties": {"status": {"enum": ["pending", "complete", "failed"]}, "presentation_derivative": {"const": true}, "scientific_authority": {"const": false}, "converter_versions": {"type": "object"}, "compiler": {"type": ["object", "null"]}, "figure_derivatives": {"type": "array", "items": {"$ref": "#/$defs/pdfFigureDerivative"}}}},
+    "markings": {"type": "array", "items": {"type": "object"}},
+    "repeats_report_id": {"type": ["string", "null"], "pattern": "^report_[0-9]{8}_[0-9]{3}$"},
+    "warnings": {"type": "array", "items": {"type": "object"}},
+    "errors": {"type": "array", "items": {"type": "object"}},
+    "execution_status": {"enum": ["running", "complete", "failed"]}
+  },
+  "allOf": [{"if": {"properties": {"execution_status": {"const": "complete"}}}, "then": {"properties": {"source_state": {"required": ["scientific_purpose", "required_report_markings"]}}}}],
+  "$defs": {
+    "sourceFigureData": {"type": "object", "additionalProperties": false, "required": ["source_file", "source_pointer"], "properties": {"source_file": {"type": "string", "minLength": 1}, "source_pointer": {"type": "string", "pattern": "^/"}}},
+    "outputFile": {"type": "object", "additionalProperties": false, "required": ["role", "relative_path", "media_type", "disposition"], "properties": {"role": {"type": "string", "minLength": 1}, "relative_path": {"type": "string", "minLength": 1}, "media_type": {"type": "string", "minLength": 1}, "disposition": {"enum": ["inline", "attachment"]}}},
+    "figureFile": {"type": "object", "additionalProperties": false, "required": ["figure_id", "source_figure_data", "relative_path", "media_type"], "properties": {"figure_id": {"type": "string", "minLength": 1}, "source_figure_data": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/sourceFigureData"}}, "relative_path": {"type": "string", "pattern": "^figures/[^/]+\\.svg$"}, "media_type": {"const": "image/svg+xml; charset=utf-8"}}},
+    "pdfFigureDerivative": {"type": "object", "additionalProperties": false, "required": ["figure_id", "source_svg_relative_path", "source_svg_sha256", "pdf_relative_path", "pdf_sha256"], "properties": {"figure_id": {"type": "string", "minLength": 1}, "source_svg_relative_path": {"type": "string", "pattern": "^figures/[^/]+\\.svg$"}, "source_svg_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "pdf_relative_path": {"type": "string", "pattern": "^figures_pdf/[^/]+\\.pdf$"}, "pdf_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}
+  }
+}

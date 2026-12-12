@@ -1,0 +1,23 @@
+# EEG-VR EMI Experiment — Python Dependencies
+# Exact direct pins only; do not install this file directly. See docs/PYTHON_RUNTIME_REPRODUCIBILITY.md for the hashed-lock installation route.
+
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+websockets==17.1
+brainflow==5.22.2
+pylsl==1.18.2
+numpy==2.4.6
+h5py==3.16.0
+pandas==3.0.3
+pydantic==2.13.4
+pytest==9.1.1
+pytest-asyncio==1.4.0
+httpx2==2.12.0
+pyserial==3.5
+psutil==7.2.2
+PyYAML==6.0.3
+
+# Historical Phase 7B and Experiment 1 Checkpoint 3 analysis
+scipy==1.18.0
+statsmodels==0.14.6
+mne==1.12.1

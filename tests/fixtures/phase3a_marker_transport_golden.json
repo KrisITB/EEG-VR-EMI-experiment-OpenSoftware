@@ -1,0 +1,13 @@
+{
+  "fixture_kind": "synthetic_marker_transport_golden",
+  "hardware_interface_status": "provisional",
+  "marker_mode_command": "/4",
+  "aux_byte_index": 0,
+  "raw_aux_byte_count": 6,
+  "marker_byte": 90,
+  "command_ordinal": 1,
+  "scheduled_frame_index": 1,
+  "expected_packet_group": "cyton",
+  "expected_packet_production_index": 1,
+  "expected_packet_counter": 1
+}

@@ -1,0 +1,69 @@
+{
+  "schema_version": "experiment1_state_policy.v1",
+  "policy_id": "experiment1_study_state.v1",
+  "methodology_authority": {
+    "file": "preregistration_experiment1_checkpoint_v1_0.md",
+    "version": "1.0"
+  },
+  "new_acquisition_purposes": [
+    "PIPELINE_TEST",
+    "TECHNICAL_VALIDATION",
+    "MAIN_EXPERIMENT"
+  ],
+  "historical_read_mapping": {
+    "PIPELINE_TEST": "PIPELINE_TEST",
+    "TECHNICAL_PILOT": "TECHNICAL_VALIDATION",
+    "FORMAL": "MAIN_EXPERIMENT"
+  },
+  "study_phases": [
+    "development",
+    "technical_validation",
+    "preregistration_frozen",
+    "collection_active",
+    "collection_complete",
+    "analysis_unlocked"
+  ],
+  "transition_order": [
+    ["development", "technical_validation"],
+    ["technical_validation", "preregistration_frozen"],
+    ["preregistration_frozen", "collection_active"],
+    ["collection_active", "collection_complete"],
+    ["collection_complete", "analysis_unlocked"]
+  ],
+  "preregistration_freeze_required_fields": [
+    "final_preregistration_url_or_identifier",
+    "final_preregistration_timestamp",
+    "preregistration_digest",
+    "preregistration_digest_reason",
+    "software_head",
+    "source_archive_digest",
+    "dependency_lock_digest",
+    "policy_and_schema_identities",
+    "technical_validation_approval_record",
+    "frozen_technical_thresholds",
+    "frozen_allocation_identity"
+  ],
+  "technical_validation_firewall": {
+    "policy_id": "experiment1_permanent_technical_validation_firewall.v1",
+    "permanent": true,
+    "scientific_analysis_allowed": false,
+    "scientific_report_allowed": false,
+    "qc_publication_policy_id": "technical_validation_operational_qc_only.v1"
+  },
+  "collection": {
+    "accepted_slots_required": 24,
+    "first_slot_reservation_enters_collection_active": true,
+    "same_slot_retry_required": true,
+    "non_main_acquisition_on_production_root_allowed": false,
+    "run_acceptance_policy_id": "main_experiment_run_acceptance_evidence.v1",
+    "accepted_attempt_record_digest_required": true,
+    "odd_even_reversal_verification_required": true,
+    "frozen_sequence_verification_required": true,
+    "required_seal_verification_required": true
+  },
+  "post_collection_analysis": {
+    "is_acquisition_purpose": false,
+    "represented_by_phase": "analysis_unlocked",
+    "explicit_unlock_record_required": true
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1_experiment_dataset_manifest.v1",
+  "title": "Experiment 1 ordinary experiment dataset manifest",
+  "type": "object",
+  "required": ["schema_version", "dataset_id", "created_at", "purpose", "accepted_inputs", "run_count", "completeness_status", "warnings", "errors"],
+  "properties": {
+    "schema_version": {"const": "experiment1_experiment_dataset_manifest.v1"},
+    "dataset_id": {"pattern": "^dataset_[0-9]{8}_[0-9]{3,}$"},
+    "created_at": {"type": "string", "minLength": 1},
+    "purpose": {"const": "MAIN_EXPERIMENT"},
+    "accepted_inputs": {
+      "type": "array",
+      "minItems": 24,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "required": ["formal_run_number", "run_id", "attempt_id", "extraction_id", "extraction_config_id", "extraction_manifest_ref", "raw_checksums", "reversal_pair_id", "reversal_role", "condition_sequence"]
+      }
+    },
+    "run_count": {"const": 24},
+    "completeness_status": {"const": "complete_24_run_set"},
+    "warnings": {"type": "array"},
+    "errors": {"type": "array"}
+  }
+}

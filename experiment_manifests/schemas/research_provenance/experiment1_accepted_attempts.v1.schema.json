@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1_accepted_attempts.v1.schema.json",
+  "title": "Experiment 1 accepted Main attempts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "experiment_id", "updated_at", "accepted"],
+  "properties": {
+    "schema_version": {"const": "experiment1_accepted_attempts.v1"},
+    "experiment_id": {"const": "experiment1"},
+    "updated_at": {"type": "string", "minLength": 1},
+    "accepted": {
+      "type": "object",
+      "patternProperties": {
+        "^run_0(0[1-9]|1[0-9]|2[0-4])$": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": ["attempt_id", "accepted_at", "qc_ref", "run_manifest_ref", "run_manifest_sha256", "raw_checksums", "operator_identity", "reason", "required_authorities", "acceptance_evidence_digest"]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

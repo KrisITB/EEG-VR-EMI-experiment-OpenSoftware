@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/run_bundle_seal.v1.schema.json",
+  "$ref": "seals_and_library.v1.schema.json#/$defs/run_bundle_seal"
+}

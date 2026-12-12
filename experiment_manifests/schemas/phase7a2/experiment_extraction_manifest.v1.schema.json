@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1.phase7a2.experiment_extraction_manifest.v1",
+  "title": "Sealed experiment extraction reference index",
+  "type": "object",
+  "required": ["schema_version", "extraction_id", "identity", "dataset_scope", "scientific_purpose", "run_extractions", "aggregate_completeness", "confirmatory_implication"],
+  "properties": {
+    "schema_version": {"const": "experiment_extraction_manifest.v1"},
+    "extraction_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "dataset_scope": {"enum": ["partial", "complete_24_run_set"]},
+    "run_extractions": {"type": "array", "minItems": 1},
+    "confirmatory_implication": {"const": "none"}
+  }
+}

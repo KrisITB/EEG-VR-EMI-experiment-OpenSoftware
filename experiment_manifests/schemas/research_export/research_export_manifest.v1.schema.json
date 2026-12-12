@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "research_export_manifest.v1",
+  "type": "object",
+  "required": ["schema_version", "export_id", "export_identity", "evidence_class", "profile", "selected_formats"],
+  "properties": {
+    "schema_version": {"const": "research_export_manifest.v1"},
+    "export_id": {"pattern": "^sha256:[0-9a-f]{64}$"},
+    "export_identity": {"type": "object"},
+    "evidence_class": {"type": "string"},
+    "profile": {"type": "string"},
+    "selected_formats": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}

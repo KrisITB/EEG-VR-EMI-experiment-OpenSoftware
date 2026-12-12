@@ -1,0 +1,14 @@
+{
+  "schema_version": "phase7b_analysis_dependencies.v1",
+  "status": "diagnostic_environment_snapshot",
+  "python": "3.13.7",
+  "packages": {
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "patsy": "1.0.2",
+    "scipy": "1.18.0",
+    "statsmodels": "0.14.6"
+  },
+  "processing_policy_status": "provisional_unvalidated",
+  "confirmatory_implication": "none"
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "technical_validation_qc.v1.schema.json",
+  "title": "Technical-validation operational QC publication",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "publication_id",
+    "run_id",
+    "scientific_purpose",
+    "study_phase",
+    "marking",
+    "scientific_analysis_generated",
+    "excluded_from_main_experiment"
+  ],
+  "properties": {
+    "schema_version": {"const": "technical_validation_qc_manifest.v1"},
+    "publication_id": {"pattern": "^sha256:[0-9a-f]{64}$"},
+    "run_id": {"type": "string", "minLength": 1},
+    "scientific_purpose": {"const": "TECHNICAL_VALIDATION"},
+    "study_phase": {"enum": ["technical_validation", "preregistration_frozen"]},
+    "marking": {"type": "string"},
+    "scientific_analysis_generated": {"const": false},
+    "excluded_from_main_experiment": {"const": true}
+  }
+}

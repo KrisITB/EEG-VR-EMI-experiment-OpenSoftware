@@ -1,0 +1,35 @@
+{
+  "schema_version": "experiment1_component_control_registry_authority.v1",
+  "registry_id": "experiment1_h1_h3_collision_safe_controls.v1",
+  "status": "frozen_pre_integrated_phantom_technical_validation",
+  "methodology_authority": {
+    "file": "preregistration_experiment1_checkpoint_v0_9.md",
+    "version": "0.9",
+    "byte_digest": "sha256:3675b0799c9c23525616d65f9ae644cddcf2ad43be8450195073c4787c94d1ce"
+  },
+  "runtime_registry_digest": "sha256:915858772c357fe97e85a251cfc5dc2e96d1bc93f1d1f4c62b55ab47e633f835",
+  "condition_levels_hz": [72, 80, 90, 120],
+  "component_harmonics": [1, 2, 3],
+  "control_collision_audit_harmonics": [1, 2, 3, 4],
+  "leakage_guard": {
+    "target_window_half_width_hz": 0.5,
+    "additional_margin_hz": 0.5,
+    "unsafe_when_center_distance_hz": "<= 1.0",
+    "path_combination": "union_wireless_and_sd",
+    "observed_spectra_used_for_selection": false
+  },
+  "control_table": [
+    {"component_id": "condition_72_h1", "wireless_target_hz": 53.0, "sd_target_hz": 72.0, "eligible_controls_hz": [80, 90, 120], "equal_weights": [0.3333333333333333, 0.3333333333333333, 0.3333333333333333], "excluded_controls_hz": [], "testability_status": "uniquely_testable"},
+    {"component_id": "condition_72_h2", "wireless_target_hz": 19.0, "sd_target_hz": 106.0, "eligible_controls_hz": [80], "equal_weights": [1.0], "excluded_controls_hz": [90, 120], "testability_status": "uniquely_testable"},
+    {"component_id": "condition_72_h3", "wireless_target_hz": 34.0, "sd_target_hz": 34.0, "eligible_controls_hz": [120], "equal_weights": [1.0], "excluded_controls_hz": [80, 90], "testability_status": "uniquely_testable"},
+    {"component_id": "condition_80_h1", "wireless_target_hz": 45.0, "sd_target_hz": 80.0, "eligible_controls_hz": [72, 90, 120], "equal_weights": [0.3333333333333333, 0.3333333333333333, 0.3333333333333333], "excluded_controls_hz": [], "testability_status": "uniquely_testable"},
+    {"component_id": "condition_80_h2", "wireless_target_hz": 35.0, "sd_target_hz": 90.0, "eligible_controls_hz": [120], "equal_weights": [1.0], "excluded_controls_hz": [72, 90], "testability_status": "uniquely_testable"},
+    {"component_id": "condition_80_h3", "wireless_target_hz": 10.0, "sd_target_hz": 10.0, "eligible_controls_hz": [72, 90], "equal_weights": [0.5, 0.5], "excluded_controls_hz": [120], "testability_status": "uniquely_testable"},
+    {"component_id": "condition_90_h1", "wireless_target_hz": 35.0, "sd_target_hz": 90.0, "eligible_controls_hz": [120], "equal_weights": [1.0], "excluded_controls_hz": [72, 80], "testability_status": "uniquely_testable"},
+    {"component_id": "condition_90_h2", "wireless_target_hz": 55.0, "sd_target_hz": 70.0, "eligible_controls_hz": [72, 120], "equal_weights": [0.5, 0.5], "excluded_controls_hz": [80], "testability_status": "uniquely_testable"},
+    {"component_id": "condition_90_h3", "wireless_target_hz": 20.0, "sd_target_hz": 20.0, "eligible_controls_hz": [80], "equal_weights": [1.0], "excluded_controls_hz": [72, 120], "testability_status": "uniquely_testable"},
+    {"component_id": "condition_120_h1", "wireless_target_hz": 5.0, "sd_target_hz": 120.0, "eligible_controls_hz": [72, 80, 90], "equal_weights": [0.3333333333333333, 0.3333333333333333, 0.3333333333333333], "excluded_controls_hz": [], "testability_status": "uniquely_testable"},
+    {"component_id": "condition_120_h2", "wireless_target_hz": 10.0, "sd_target_hz": 10.0, "eligible_controls_hz": [72, 90], "equal_weights": [0.5, 0.5], "excluded_controls_hz": [80], "testability_status": "uniquely_testable"},
+    {"component_id": "condition_120_h3", "wireless_target_hz": 15.0, "sd_target_hz": 110.0, "eligible_controls_hz": [72, 80], "equal_weights": [0.5, 0.5], "excluded_controls_hz": [90], "testability_status": "uniquely_testable"}
+  ]
+}

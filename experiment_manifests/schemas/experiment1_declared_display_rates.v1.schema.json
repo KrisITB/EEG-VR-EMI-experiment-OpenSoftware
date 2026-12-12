@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1_declared_display_rates.v1.schema.json",
+  "title": "Experiment 1 declared display rates (decision F, board clock)",
+  "description": "The headset display rates the H1-H3 components, target windows and controls are built at, in cycles per EEG board second, and the per-Run refusal limit. The loader eeg/analysis/declared_rates.py is the only reader and enforces this schema plus the digest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "decision",
+    "status",
+    "clock",
+    "rates_hz",
+    "rate_decimals",
+    "source",
+    "board_to_computer",
+    "refusal_limit_hz",
+    "control_margin_hz",
+    "leakage_exclusion_distance_hz",
+    "record_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "experiment1_declared_display_rates.v1"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "placeholder",
+        "final"
+      ]
+    },
+    "clock": {
+      "const": "eeg_board_sample_clock"
+    },
+    "rates_hz": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "72",
+        "80",
+        "90",
+        "120"
+      ],
+      "properties": {
+        "72": {
+          "type": "number",
+          "minimum": 71.0,
+          "maximum": 73.0
+        },
+        "80": {
+          "type": "number",
+          "minimum": 79.0,
+          "maximum": 81.0
+        },
+        "90": {
+          "type": "number",
+          "minimum": 89.0,
+          "maximum": 91.0
+        },
+        "120": {
+          "type": "number",
+          "minimum": 119.0,
+          "maximum": 121.0
+        }
+      }
+    },
+    "rate_decimals": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "kind",
+        "records",
+        "method",
+        "note"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "technical_validation_board_clock_estimate",
+            "test_sitting_card_clock_fits",
+            "board_card_recording"
+          ]
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "sha256",
+              "field",
+              "condition_hz",
+              "rate_hz"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^(sha256:)?[0-9a-f]{64}$"
+              },
+              "field": {
+                "type": "string"
+              },
+              "condition_hz": {
+                "enum": [
+                  72,
+                  80,
+                  90,
+                  120,
+                  null
+                ]
+              },
+              "rate_hz": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "n_windows": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "method": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "board_to_computer": {
+      "type": "object",
+      "required": [
+        "factor",
+        "definition",
+        "source"
+      ],
+      "properties": {
+        "factor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "board seconds per computer second: card rows per host monotonic second over gap-free intervals, divided by 250 (eeg/extraction/host_placement.board_model, board_rate_hz_vs_host); never the five-limit drift fit (pm258). f_board = f_computer / factor"
+        },
+        "source": {
+          "type": "string"
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "refusal_limit_hz": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 0.16
+    },
+    "control_margin_hz": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "leakage_exclusion_distance_hz": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "final"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "test_sitting_card_clock_fits",
+                  "board_card_recording"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

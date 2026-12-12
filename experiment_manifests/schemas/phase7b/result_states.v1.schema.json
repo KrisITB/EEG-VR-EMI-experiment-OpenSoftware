@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1.phase7b.result_states.v1",
+  "title": "Phase 7B diagnostic result states",
+  "type": "object",
+  "required": [
+    "analysis_execution_status", "model_evaluation_status", "scientific_purpose", "dataset_scope",
+    "state_authority", "calculation_input_status", "processing_policy_status",
+    "completeness_policy_status", "confirmatory_block_reason", "hardware_policy_status",
+    "provenance_policy_status", "allocation_policy_status", "formal_readiness_status",
+    "confirmatory_gate_status", "confirmatory_block_reasons", "confirmatory_verdict",
+    "estimates_are_diagnostic_only", "required_report_markings"
+  ],
+  "properties": {
+    "state_authority": {"type": "object"},
+    "calculation_input_status": {"type": "object"},
+    "processing_policy_status": {"const": "provisional_unvalidated"},
+    "completeness_policy_status": {"const": "unresolved"},
+    "confirmatory_block_reason": {"const": "completeness_policy_unresolved"},
+    "hardware_policy_status": {"const": "provisional"},
+    "provenance_policy_status": {"const": "unapproved"},
+    "allocation_policy_status": {"const": "approval_missing"},
+    "formal_readiness_status": {"const": "blocked"},
+    "confirmatory_gate_status": {"const": "blocked"},
+    "confirmatory_block_reasons": {
+      "type": "array",
+      "allOf": [
+        {"contains": {"const": "processing_policy_unvalidated"}},
+        {"contains": {"const": "completeness_policy_unresolved"}},
+        {"contains": {"const": "hardware_policy_unapproved_or_provisional"}},
+        {"contains": {"const": "provenance_policy_unapproved"}},
+        {"contains": {"const": "formal_readiness_blocked"}},
+        {"contains": {"const": "allocation_approval_missing"}}
+      ]
+    },
+    "confirmatory_verdict": {"const": "not_evaluated"},
+    "estimates_are_diagnostic_only": {"const": true},
+    "required_report_markings": {"type": "array", "items": {"type": "string"}}
+  }
+}

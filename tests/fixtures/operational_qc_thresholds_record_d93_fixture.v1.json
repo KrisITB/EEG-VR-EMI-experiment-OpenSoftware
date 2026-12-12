@@ -1,0 +1,77 @@
+{
+  "clock_timing_limits": {
+    "decision": "D-93",
+    "decision_text": "Main's operational QC limits. The five clock-timing limits (absolute drift and the RMS, median, 95th-percentile and largest residuals) are each set to the worst value among the 24 accepted technical-validation Runs of campaign 87b4be1f, multiplied by 1.5. The seven VR-timing limits equal the time limits a Main Run already enforces on itself. The four basic limits (sync-mark count, span covered, SD sample rate minimum and maximum) are set as the limits press sets them. A later limits press does not reset the five clock-timing limits. The human researcher signs the exact 16 numbers before Main.",
+    "digest": "sha256:b64f04b1c9a8f87f4284956d9c20c2f74664cae848a79d5824a2c28c93206912",
+    "limits": {
+      "absolute_drift_max_ppm": 123.4,
+      "absolute_residual_max_s": 0.789,
+      "median_absolute_residual_max_s": 0.0123,
+      "p95_absolute_residual_max_s": 0.0456,
+      "residual_rms_max_s": 0.0321
+    },
+    "path": "tests/fixtures/main_clock_timing_limits_fixture.v1.json"
+  },
+  "derivations": {
+    "absolute_drift_max_ppm": "TEST FIXTURE - given (D-93), NOT a real derivation",
+    "absolute_residual_max_s": "TEST FIXTURE - given (D-93), NOT a real derivation",
+    "adb_verification_timeout_max_s": "TEST FIXTURE - NOT a real derivation",
+    "anchor_temporal_span_min_s": "TEST FIXTURE - NOT a real derivation",
+    "changed_rate_boundary_timeout_max_s": "TEST FIXTURE - NOT a real derivation",
+    "effective_sd_rate_max_hz": "TEST FIXTURE - NOT a real derivation",
+    "effective_sd_rate_min_hz": "TEST FIXTURE - NOT a real derivation",
+    "marker_timestamp_readiness_timeout_max_s": "TEST FIXTURE - NOT a real derivation",
+    "median_absolute_residual_max_s": "TEST FIXTURE - given (D-93), NOT a real derivation",
+    "p95_absolute_residual_max_s": "TEST FIXTURE - given (D-93), NOT a real derivation",
+    "post_restoration_settling_interval_min_s": "TEST FIXTURE - NOT a real derivation",
+    "residual_rms_max_s": "TEST FIXTURE - given (D-93), NOT a real derivation",
+    "same_rate_boundary_timeout_max_s": "TEST FIXTURE - NOT a real derivation",
+    "screenshot_timeout_max_s": "TEST FIXTURE - NOT a real derivation",
+    "sync_anchors_min_count": "TEST FIXTURE - NOT a real derivation"
+  },
+  "derived_at": "2026-09-14T00:00:00+00:00",
+  "device_identity": {
+    "board_identity": "TEST FIXTURE - NOT REAL HARDWARE",
+    "channel_count": 16,
+    "commit_sha": "f6af99a0e5233a8c265f38a7d5223e0d78387001",
+    "firmware_version": "TEST FIXTURE - NOT REAL HARDWARE",
+    "quest_serial": "TEST FIXTURE - NOT REAL HARDWARE",
+    "runtime_fingerprint": "fp-test-fixture-1",
+    "sample_rate_hz": 250.0
+  },
+  "sample": {
+    "digest": "sha256:1b970d10432b65b9ae995da4047bc99a770d57267b1c27c2d17d6be5e1c15199",
+    "path": "tests/fixtures/operational_qc_thresholds_sample_fixture.v1.json"
+  },
+  "schema": "operational_qc_thresholds_record.v1",
+  "source": "technical_validation",
+  "status": "complete",
+  "thresholds": {
+    "absolute_drift_max_ppm": 123.4,
+    "absolute_residual_max_s": 0.789,
+    "adb_verification_timeout_max_s": 10.0,
+    "anchor_temporal_span_min_s": 4.0,
+    "changed_rate_boundary_timeout_max_s": 15.0,
+    "effective_sd_rate_max_hz": 251.0,
+    "effective_sd_rate_min_hz": 249.0,
+    "marker_timestamp_readiness_timeout_max_s": 4.0,
+    "median_absolute_residual_max_s": 0.0123,
+    "p95_absolute_residual_max_s": 0.0456,
+    "post_restoration_settling_interval_min_s": 0.5,
+    "residual_rms_max_s": 0.0321,
+    "same_rate_boundary_timeout_max_s": 8.0,
+    "screenshot_timeout_max_s": 10.0,
+    "sync_anchors_min_count": 5
+  },
+  "display_rate_limit": {
+    "value": 0.15,
+    "unit": "hertz",
+    "comparison": "le",
+    "taken_from": {
+      "path": "experiment_manifests/experiment1_declared_display_rates.v1.json",
+      "field": "refusal_limit_hz",
+      "record_id": "experiment1_declared_display_rates.F",
+      "record_digest": "sha256:4d4a7009f2c5b0e6f8d26f5cfbf5511b0bf1d9a9ca6a48a3f458378b3c073fa5"
+    }
+  }
+}

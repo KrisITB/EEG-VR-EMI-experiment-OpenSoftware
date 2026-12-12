@@ -1,0 +1,31 @@
+{
+  "schema_version": "experiment_manifest.v1",
+  "experiment_id": "experiment1.v1",
+  "manifest_status": "draft",
+  "formal_readiness": "blocked",
+  "hardware_validation_status": "provisional",
+  "scientific_design": {
+    "formal_run_count": 24,
+    "epochs_per_run": 96,
+    "experiment_epoch_count": 2304,
+    "experiment_epochs_per_condition": 576
+  },
+  "sequence_allocation": {
+    "allocation_id": "experiment1.sequence_allocation.v1",
+    "relative_path": "experiment1.v1/experiment_sequence_allocation.v1.json",
+    "allocation_digest": "sha256:330f6dc43e166e6a9db67c068c041e3e245c5a126b78d485bbb1bd5779548d67",
+    "approval_status": "awaiting_investigator_approval",
+    "approval_record_ref": null
+  },
+  "provisional_dependencies": [
+    "formal acquisition-purpose runtime selection and gates",
+    "atomic frozen-allocation runtime migration",
+    "hardware marker-v2 validation",
+    "hardware SD/wireless alignment validation",
+    "hardware impedance validation",
+    "hardware Quest refresh and screenshot validation",
+    "scientific extraction and analysis policies"
+  ],
+  "created_at": "2026-07-15T14:21:54.290874+00:00",
+  "manifest_digest": "sha256:4b06a2fa501af0c489fe1b0c012dc0ed8aaf71b03c72d3d37137a0169a916311"
+}

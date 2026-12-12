@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/experiment_manifest.v1.schema.json",
+  "title": "Draft Experiment 1 manifest",
+  "type": "object",
+  "required": ["schema_version", "experiment_id", "manifest_status", "formal_readiness", "hardware_validation_status", "scientific_design", "sequence_allocation", "provisional_dependencies", "created_at", "manifest_digest"],
+  "properties": {
+    "schema_version": {"const": "experiment_manifest.v1"}, "experiment_id": {"const": "experiment1.v1"},
+    "manifest_status": {"const": "draft"}, "formal_readiness": {"const": "blocked"},
+    "hardware_validation_status": {"const": "provisional"},
+    "scientific_design": {
+      "type": "object",
+      "properties": {"formal_run_count": {"const": 24}, "epochs_per_run": {"const": 96}, "experiment_epoch_count": {"const": 2304}, "experiment_epochs_per_condition": {"const": 576}},
+      "required": ["formal_run_count", "epochs_per_run", "experiment_epoch_count", "experiment_epochs_per_condition"]
+    },
+    "sequence_allocation": {
+      "type": "object",
+      "required": ["allocation_id", "relative_path", "allocation_digest", "approval_status", "approval_record_ref"],
+      "properties": {"allocation_id": {"type": "string"}, "relative_path": {"type": "string"}, "allocation_digest": {"type": "string"}, "approval_status": {"enum": ["awaiting_investigator_approval", "approved", "rejected", "superseded"]}, "approval_record_ref": {"type": ["string", "null"]}}
+    },
+    "provisional_dependencies": {"type": "array", "items": {"type": "string"}}, "created_at": {"type": "string"},
+    "manifest_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+  },
+  "additionalProperties": false
+}

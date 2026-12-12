@@ -1,0 +1,18 @@
+{
+  "schema": "main_clock_timing_limits.v1",
+  "decision": "D-132",
+  "supersedes_in_part": "D-93",
+  "campaign_id": "87b4be1f",
+  "accepted_run_count": 24,
+  "multiplier": 1.5,
+  "approved_by": "Krzysztof Szczurowski",
+  "approved_on": "2026-11-11",
+  "approval_source": "D-132 rule: issue #588 comment 6800940195 (human researcher: \"A\"); values: human researcher's approval on PR #622",
+  "limits": {
+    "absolute_drift_max_ppm": {"value": 317.909, "worst_observed": 211.939, "source_run": 1},
+    "residual_rms_max_s": {"value": 0.0686187, "worst_observed": 0.0457458, "source_run": 1},
+    "median_absolute_residual_max_s": {"value": 0.0497676, "worst_observed": 0.0331784, "source_run": 1},
+    "p95_absolute_residual_max_s": {"value": 0.128612, "worst_observed": 0.0857412, "source_run": 1},
+    "absolute_residual_max_s": {"value": 0.14335, "worst_observed": 0.0955669, "source_run": 1}
+  }
+}

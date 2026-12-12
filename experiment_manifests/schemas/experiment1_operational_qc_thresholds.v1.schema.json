@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1_operational_qc_thresholds.v1",
+  "title": "Investigator-approved Experiment 1 operational QC thresholds",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "authority_id", "methodology_reference",
+    "hardware_validation_source_records", "thresholds", "investigator_identity",
+    "approval_timestamp", "source_evidence", "authority_digest",
+    "effective_state", "production_eligible"
+  ],
+  "properties": {
+    "schema_version": {"const": "experiment1_operational_qc_thresholds.v1"},
+    "authority_id": {"type": "string", "minLength": 1},
+    "methodology_reference": {"type": "string", "minLength": 1},
+    "hardware_validation_source_records": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimum_valid_synchronization_anchors",
+        "minimum_anchor_temporal_span",
+        "minimum_effective_sd_rate",
+        "maximum_effective_sd_rate",
+        "maximum_absolute_drift_ppm",
+        "maximum_residual_rms",
+        "maximum_median_absolute_residual",
+        "maximum_p95_absolute_residual",
+        "maximum_absolute_residual",
+        "changed_rate_boundary_timeout",
+        "same_rate_boundary_timeout",
+        "adb_verification_timeout",
+        "screenshot_timeout",
+        "marker_timestamp_readiness_timeout",
+        "minimum_post_restoration_settling_interval",
+        "refresh_adherence_tolerance"
+      ],
+      "properties": {
+        "minimum_valid_synchronization_anchors": {"$ref": "#/$defs/minimumCount"},
+        "minimum_anchor_temporal_span": {"$ref": "#/$defs/minimumSeconds"},
+        "minimum_effective_sd_rate": {"$ref": "#/$defs/minimumHertz"},
+        "maximum_effective_sd_rate": {"$ref": "#/$defs/maximumHertz"},
+        "maximum_absolute_drift_ppm": {"$ref": "#/$defs/maximumPpm"},
+        "maximum_residual_rms": {"$ref": "#/$defs/maximumSeconds"},
+        "maximum_median_absolute_residual": {"$ref": "#/$defs/maximumSeconds"},
+        "maximum_p95_absolute_residual": {"$ref": "#/$defs/maximumSeconds"},
+        "maximum_absolute_residual": {"$ref": "#/$defs/maximumSeconds"},
+        "changed_rate_boundary_timeout": {"$ref": "#/$defs/maximumSeconds"},
+        "same_rate_boundary_timeout": {"$ref": "#/$defs/maximumSeconds"},
+        "adb_verification_timeout": {"$ref": "#/$defs/maximumSeconds"},
+        "screenshot_timeout": {"$ref": "#/$defs/maximumSeconds"},
+        "marker_timestamp_readiness_timeout": {"$ref": "#/$defs/maximumSeconds"},
+        "minimum_post_restoration_settling_interval": {"$ref": "#/$defs/minimumSeconds"},
+        "refresh_adherence_tolerance": {"$ref": "#/$defs/maximumHertz"}
+      }
+    },
+    "investigator_identity": {"type": "string", "minLength": 1},
+    "approval_timestamp": {"type": "string", "format": "date-time"},
+    "source_evidence": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "authority_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "effective_state": {"const": "approved"},
+    "production_eligible": {"const": true}
+  },
+  "$defs": {
+    "minimumCount": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "unit", "comparison"],
+      "properties": {
+        "value": {"type": "integer", "minimum": 0},
+        "unit": {"const": "count"},
+        "comparison": {"enum": ["ge", "gt"]}
+      }
+    },
+    "minimumSeconds": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "unit", "comparison"],
+      "properties": {
+        "value": {"type": "number", "minimum": 0},
+        "unit": {"const": "seconds"},
+        "comparison": {"enum": ["ge", "gt"]}
+      }
+    },
+    "minimumHertz": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "unit", "comparison"],
+      "properties": {
+        "value": {"type": "number", "minimum": 0},
+        "unit": {"const": "hertz"},
+        "comparison": {"enum": ["ge", "gt"]}
+      }
+    },
+    "maximumSeconds": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "unit", "comparison"],
+      "properties": {
+        "value": {"type": "number", "minimum": 0},
+        "unit": {"const": "seconds"},
+        "comparison": {"enum": ["le", "lt"]}
+      }
+    },
+    "maximumHertz": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "unit", "comparison"],
+      "properties": {
+        "value": {"type": "number", "minimum": 0},
+        "unit": {"const": "hertz"},
+        "comparison": {"enum": ["le", "lt"]}
+      }
+    },
+    "maximumPpm": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "unit", "comparison"],
+      "properties": {
+        "value": {"type": "number", "minimum": 0},
+        "unit": {"const": "ppm"},
+        "comparison": {"enum": ["le", "lt"]}
+      }
+    }
+  }
+}

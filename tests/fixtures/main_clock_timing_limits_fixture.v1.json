@@ -1,0 +1,17 @@
+{
+  "schema": "main_clock_timing_limits.v1",
+  "decision": "D-132",
+  "test_fixture": "TEST FIXTURE - NOT the signed D-132 numbers",
+  "campaign_id": "87b4be1f",
+  "accepted_run_count": 24,
+  "multiplier": 1.5,
+  "approved_by": "Quinn Rowan-Ellis",
+  "approved_on": "2026-11-02",
+  "limits": {
+    "absolute_drift_max_ppm": {"value": 123.4, "worst_observed": 82.27, "source_run": 3},
+    "residual_rms_max_s": {"value": 0.0321, "worst_observed": 0.0214, "source_run": 7},
+    "median_absolute_residual_max_s": {"value": 0.0123, "worst_observed": 0.0082, "source_run": 3},
+    "p95_absolute_residual_max_s": {"value": 0.0456, "worst_observed": 0.0304, "source_run": 11},
+    "absolute_residual_max_s": {"value": 0.789, "worst_observed": 0.526, "source_run": 7}
+  }
+}

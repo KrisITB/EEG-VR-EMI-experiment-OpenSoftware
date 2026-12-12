@@ -1,0 +1,22 @@
+{
+  "schema_version": "experiment1_scientific_analysis_dependencies.v1",
+  "status": "frozen_pre_main_experiment",
+  "methodology_authority": {
+    "file": "preregistration_experiment1_checkpoint_v0_10.md",
+    "version": "0.10",
+    "byte_digest": "sha256:a73ecd53fb7b025f12e8b72ebecc32cc040f0da0942e86ee0b9d9e78980bdd3c"
+  },
+  "python": "3.13.7",
+  "packages": {
+    "mne": "1.12.1",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scipy": "1.18.0",
+    "statsmodels": "0.14.6"
+  },
+  "native_identity_required": true,
+  "analysis_policy_id": "experiment1_run_level_primary_analysis.v2",
+  "result_dependent_fallback_allowed": false,
+  "result_dependent_model_selection_allowed": false,
+  "method_voting_allowed": false
+}

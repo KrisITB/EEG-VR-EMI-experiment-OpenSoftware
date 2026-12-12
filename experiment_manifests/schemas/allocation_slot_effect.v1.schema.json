@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/allocation_slot_effect.v1.schema.json",
+  "$ref": "phase7a1_acquisition.v1.schema.json#/$defs/allocation_slot_effect"
+}

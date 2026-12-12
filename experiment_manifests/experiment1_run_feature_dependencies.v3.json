@@ -1,0 +1,24 @@
+{
+  "schema_version": "experiment1_run_feature_dependencies.v3",
+  "status": "current_pre_main_experiment",
+  "methodology_authority": {
+    "file": "preregistration_experiment1_checkpoint_v0_10.md",
+    "version": "0.10",
+    "byte_digest": "sha256:a73ecd53fb7b025f12e8b72ebecc32cc040f0da0942e86ee0b9d9e78980bdd3c",
+    "method_update_status": "adopted_pre_technical_validation_checkpoint"
+  },
+  "python": "3.13.7",
+  "packages": {
+    "brainflow": "5.22.2",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "patsy": "1.0.2",
+    "scipy": "1.18.0",
+    "statsmodels": "0.14.6"
+  },
+  "native_identity_required": false,
+  "native_identity_note": "D-79 (2026-10-29): the BrainFlow filter variant was deleted, so no native filter library is part of the processing identity",
+  "processing_policy_id": "experiment1_continuous_full_10s_processing.v5",
+  "welch_policy_id": "phase7b_welch_full_10s_four_segment.v2",
+  "confirmatory_implication": "inputs_for_experiment1_run_level_primary_analysis.v5"
+}

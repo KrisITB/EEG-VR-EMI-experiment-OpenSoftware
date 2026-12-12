@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/run_evidence_lifecycle.v1.schema.json",
+  "$ref": "phase7a1_acquisition.v1.schema.json#/$defs/run_evidence_lifecycle"
+}

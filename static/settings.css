@@ -1,0 +1,341 @@
+:root {
+    --bg-primary: #05080f;
+    --bg-card: rgba(15, 23, 42, 0.82);
+    --border-subtle: rgba(99, 102, 241, 0.18);
+    --border-active: rgba(99, 102, 241, 0.62);
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #64748b;
+    --accent-emerald: #34d399;
+    --accent-amber: #fbbf24;
+    --accent-rose: #fb7185;
+    --radius-sm: 8px;
+    --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+    margin: 0;
+    background: radial-gradient(circle at top left, rgba(99,102,241,0.14), transparent 34%), var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+}
+
+.settings-shell {
+    width: min(1100px, calc(100vw - 32px));
+    margin: 20px auto 60px;
+    display: grid;
+    gap: 14px;
+}
+
+.settings-header {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    padding: 18px;
+}
+.settings-kicker {
+    margin: 0 0 4px;
+    color: var(--accent-emerald);
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+h1 { margin: 0; font-size: clamp(1.2rem, 2vw, 1.8rem); }
+.settings-sub { color: var(--text-secondary); max-width: 70ch; }
+
+.settings-notice {
+    border: 1px solid var(--accent-rose);
+    border-radius: var(--radius-sm);
+    background: rgba(251, 113, 133, 0.12);
+    color: var(--text-primary);
+    padding: 12px 16px;
+}
+
+.settings-root { display: grid; gap: 14px; }
+
+.settings-section {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    padding: 14px 18px;
+}
+.settings-section h2 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    color: var(--text-secondary);
+}
+
+.settings-fingerprint {
+    border: 1px solid var(--border-active);
+    border-radius: var(--radius-sm);
+    background: rgba(167,139,250,0.12);
+    padding: 10px 16px;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 8px 0;
+    border-top: 1px solid rgba(255,255,255,0.06);
+}
+.settings-row:first-of-type { border-top: none; }
+
+.settings-label {
+    min-width: 260px;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.settings-value {
+    font-family: var(--font-mono);
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.settings-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+.settings-badge--frozen {
+    background: rgba(251, 191, 36, 0.16);
+    color: var(--accent-amber);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+.settings-row--frozen { opacity: 0.92; }
+
+.settings-input, .settings-approve-name {
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: rgba(255,255,255,0.04);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    min-width: 160px;
+    flex: 1 1 180px;
+}
+
+.settings-save, .settings-approve {
+    min-height: 34px;
+    padding: 6px 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: rgba(255,255,255,0.04);
+    color: var(--text-secondary);
+    font-weight: 800;
+    cursor: pointer;
+}
+.settings-save:hover, .settings-approve:hover { border-color: var(--border-active); color: var(--text-primary); }
+
+.settings-row-status {
+    font-size: 0.82rem;
+    color: var(--accent-emerald);
+    flex-basis: 100%;
+}
+.settings-row-status--error { color: var(--accent-rose); }
+
+@media (max-width: 600px) {
+    .settings-shell {
+        width: calc(100vw - 16px);
+        margin: 10px auto 30px;
+        gap: 10px;
+    }
+    .settings-header {
+        padding: 12px;
+    }
+    .settings-section {
+        padding: 10px 12px;
+    }
+    .settings-label {
+        min-width: 100%;
+    }
+    .settings-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+}
+
+/* --- J8c: retired per-item approval rows (OF-04/05) ---
+   Signing is now atomic via #protocolSignatureSummary / the overlay below;
+   these rows are read-only history plus a pointer, never a live control. */
+.settings-badge--retired {
+    background: rgba(148, 163, 184, 0.16);
+    color: var(--text-muted);
+    border: 1px solid rgba(148, 163, 184, 0.4);
+}
+.settings-row--approval-retired { opacity: 0.85; }
+.settings-row--approval-retired[hidden] { display: none; }
+.settings-row-status--retired {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+/* --- J8c: the investigator-signature summary line above #settingsRoot --- */
+.settings-signature-summary {
+    border: 1px solid var(--border-active);
+    border-radius: var(--radius-sm);
+    background: rgba(167, 139, 250, 0.1);
+    padding: 4px 6px;
+}
+.protocol-sign-summary .settings-value { flex: 1 1 auto; }
+
+/* --- J8c: the "Review and sign" overlay itself. Mirrors the app shell's
+   existing .settings-overlay / .settings-overlay-panel pattern
+   (static/index.css) under distinct class names, since settings.html does
+   not load index.css and this overlay carries far more content (the full
+   snapshot) than that one does. --- */
+.protocol-sign-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1250;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+}
+.protocol-sign-overlay[hidden] { display: none; }
+.protocol-sign-overlay-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(8px);
+}
+.protocol-sign-overlay-panel {
+    position: relative;
+    z-index: 1;
+    width: min(760px, 100%);
+    max-height: min(88vh, 900px);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+.protocol-sign-overlay-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex: 0 0 auto;
+}
+.protocol-sign-overlay-header h2 { margin: 0; font-size: 1.1rem; }
+.protocol-sign-overlay-close {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.protocol-sign-overlay-close:hover,
+.protocol-sign-overlay-close:focus-visible {
+    color: var(--text-primary);
+    border-color: var(--border-active);
+    outline: none;
+}
+.protocol-sign-overlay-body {
+    overflow-y: auto;
+    padding: 16px 20px 20px;
+    display: grid;
+    gap: 14px;
+}
+.protocol-sign-status {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    font-weight: 700;
+}
+.protocol-sign-status--stale {
+    border-color: var(--accent-amber);
+    color: var(--accent-amber);
+    background: rgba(251, 191, 36, 0.1);
+}
+.protocol-sign-status--signed {
+    border-color: var(--accent-emerald);
+    color: var(--accent-emerald);
+    background: rgba(52, 211, 153, 0.1);
+}
+.protocol-sign-section h3 {
+    margin: 0 0 8px;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+}
+.protocol-sign-kv .settings-label { min-width: 240px; }
+.protocol-sign-section .muted { color: var(--text-muted); margin: 0; }
+.protocol-sign-form {
+    display: grid;
+    gap: 10px;
+}
+.protocol-sign-form-label {
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+.protocol-sign-name { width: 100%; }
+.protocol-sign-form-ack {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--text-secondary);
+}
+.protocol-sign-button { justify-self: start; }
+
+@media (max-width: 600px) {
+    .protocol-sign-overlay { padding: 8px; }
+    .protocol-sign-overlay-panel { max-height: 94vh; }
+    .protocol-sign-kv .settings-label { min-width: 100%; }
+}
+
+/* Protocol page: view switch, Customize and per-value help lines. */
+.settings-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    padding: 12px 18px;
+}
+.settings-viewswitch { display: inline-flex; gap: 6px; }
+.settings-viewbutton[aria-pressed="true"] {
+    border-color: var(--accent-emerald);
+    color: var(--accent-emerald);
+}
+#protocolCustomizeButton[aria-pressed="true"] {
+    border-color: var(--accent-amber);
+    color: var(--accent-amber);
+}
+.settings-controls-note { flex: 1 1 100%; margin: 0; color: var(--text-secondary); }
+.settings-desc {
+    flex: 1 1 100%;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.protocol-sign-plain-row { margin: 0 0 10px; }
+.protocol-sign-plain-head, .protocol-sign-plain-note { margin: 0; }
+.protocol-sign-plain ul { margin: 4px 0 0 18px; padding: 0; }
+.protocol-sign-technical { margin: 12px 0; }
+.protocol-sign-technical > summary { cursor: pointer; font-weight: 600; }

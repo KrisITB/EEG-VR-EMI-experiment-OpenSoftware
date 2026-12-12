@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "research_export_source_map.v1",
+  "type": "object",
+  "required": ["schema_version", "evidence_class", "sources"],
+  "properties": {
+    "schema_version": {"const": "research_export_source_map.v1"},
+    "evidence_class": {"type": "string"},
+    "sources": {"type": "array", "items": {"type": "object"}}
+  },
+  "additionalProperties": true
+}

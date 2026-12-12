@@ -1,0 +1,939 @@
+# Decision registry for the Experiment 1 results report (D-75).
+#
+# The one source of the decision texts that the report's decision index
+# (decision_index.html / decision_index.md in every report bundle) prints.
+# Rendered fields: id, title, text, amended_by, superseded_by. Never rendered:
+# source and any other key.
+#
+# Each `text` states the rule in force, in the present tense. A decision whose
+# rule is changed in part by later decisions keeps its own rule and lists those
+# decisions in `amended_by`; a decision that is superseded says so and lists the
+# superseding decision in `superseded_by`. Texts and titles carry decision IDs only, never dates.
+#
+# A decision whose wording is not available gets `text: null` and
+# `text_status: not_recorded`; a report that renders such a decision fails
+# (build_decision_index), it never prints a placeholder sentence.
+#
+# The tests fail if a decision ID the report code can render is missing here,
+# if a rendered field carries a date, or if a field carries history.
+
+schema_version: experiment1_report_decision_registry.v1
+decisions:
+  - id: D-05
+    title: The epoch-level mixed model is exploratory
+    text: >-
+      The epoch-level linear mixed model is in the report but is presented as an
+      exploratory/additional analysis, never as the main analysis, and carries no decision
+      flags.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-36
+    title: Run-order dependence check with a preregistered fallback
+    text: >-
+      The Run is the unit of analysis; Runs are consecutive replications on one apparatus
+      and the study claims nothing beyond that apparatus. For every component and recording
+      path, the analysis (a) orders the 24 Run-level contrasts by recording order, (b) fits a
+      linear trend against Run index, (c) computes the lag-1 autocorrelation r₁ of the
+      detrended contrasts, and (d) reports both with the 24 contrasts plotted in Run order,
+      one small panel per component. Preregistered rule: if the trend is significant at the
+      predefined level (0.05) or r₁ exceeds the predefined threshold (0.3) in the direction
+      D-81 sets, that component's primary inference uses the 12 pair means (paired odd/even reversal Runs,
+      n = 12, df = 11) in place of the 24 Run values, with the same directional test and
+      within-family Holm correction. Otherwise the 24-Run test stands. The
+      check, the rule and the fallback are stated in the preregistration and in the report's
+      methods and independence paragraph.
+    text_status: recorded
+    amended_by: [D-42, D-53, D-78, D-81]
+    source: Final rule of the study protocol.
+
+  - id: D-42
+    title: The SD-card rail decides; the wireless rail is reported beside it
+    text: >-
+      Not in force (superseded by D-78). The rule: the SD-card rail (250
+      sps, recorded directly from the converter) is the primary path for the confirmatory
+      decision on every component; the wireless rail (125 sps, Daisy-averaged) is reported
+      beside it with its modelled attenuation (−13 dB at 90 Hz, −35 dB at 120 Hz) and does not
+      gate the decision. The confirmatory criterion is "supported on the SD rail after
+      within-family Holm correction; wireless result reported". Rationale: the wireless rail
+      cannot see 120 Hz, so a rule that needs both rails would let the instrument decide that
+      component.
+    text_status: recorded
+    amended_by: [D-81]
+    superseded_by: [D-78]
+    source: Final rule of the study protocol.
+
+  - id: D-44
+    title: Model-qualified sensitivity
+    text: >-
+      The preregistration and the report state that sensitivity is qualified by the documented
+      transfer model (ADS1299 sinc³ decimation; Daisy adjacent-sample average), not by an
+      injected-tone measurement; a table of modelled minimum detectable amplitude per rail and
+      frequency is included; a physical positive control is listed as future work. The bench
+      visibility tests are reported as pilots with their figures.
+    text_status: recorded
+    amended_by: [D-54]
+    source: Final rule of the study protocol.
+
+  - id: D-53
+    title: One analysis basis per component, decided by the SD-card rail
+    text: >-
+      Not in force (superseded by D-78). The rule: one analysis basis per
+      component, decided by the card rail. The run-order dependence check (D-36: trend +
+      detrended lag-1 autocorrelation of the 24 Run contrasts) is evaluated on the SD-card rail
+      only, because it is the same recording at higher fidelity and the deciding rail (D-42).
+      Its outcome sets the component's basis — 24 Runs, or 12 reversal-pair means — and that
+      one basis is used for both the card-rail result and the wireless result reported beside
+      it; two rails never carry two methods for one component. The wireless rail's own
+      dependence statistics are computed and printed for the reader, but never change the
+      basis.
+    text_status: recorded
+    amended_by: [D-81]
+    superseded_by: [D-78]
+    source: Final rule of the study protocol.
+
+  - id: D-54
+    title: The noise floor is computed after collection by a fixed rule
+    text: >-
+      The D-44 noise floor is computed after collection from the collected data, by a
+      preregistered, result-independent rule — for each rail and target coordinate, the median
+      PSD over the neighbourhood 1–4 Hz from the target, excluding ±1 Hz, over all retained
+      epochs of all accepted Runs, with the primary analysis's Welch settings — divided by the
+      modelled chain gain to give the minimum detectable electrode-referred amplitude,
+      reported in the results section with its input identity and digest. No pre-experiment
+      measurement is required or used.
+    text_status: recorded
+    amended_by: [D-149]
+    source: Final rule of the study protocol.
+
+  - id: D-74
+    title: Radio-link recovery after a stop
+    text: >-
+      After every stop, the software checks that the board answers. If it does, nothing
+      changes. If it doesn't (the radio lock): 1. It sends one burst of short queries to
+      trigger the radio's own reset. 2. It confirms the board answers again. 3. It re-applies
+      the board's full settings, because the reset returns them to defaults. 4. It carries on.
+      The SD file is closed only once the link is confirmed, so every Run still gets exactly
+      one confirmed close. Every recovery is logged and shown on screen in plain words. If two
+      bursts don't bring the link back, the Run stops for recovery.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-75
+    title: Decision references and placeholders in the results report
+    text: >-
+      (a) The results report carries decision references as IDs only, without dates. A
+      separate decision index file in the report bundle lists every decision the report cites:
+      its ID and text, no dates, with a clickable table of contents so each reference can be
+      traced quickly. (b) A radio-link recovery (D-74) appears as a line in the technical
+      trace, not in the scientific results. (c) Every unfilled value in the report says why it
+      is empty and where it will come from, using one of four labels: [FROM PRE-RUN RECORD:
+      which record; empty in a synthetic campaign]; [SET AT FREEZE: what]; [DECISION PENDING:
+      what is to be decided]; [DETAIL MISSING: what; source: where it should come from]. An
+      unlabelled placeholder fails the tests.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-76
+    title: How each slice is cut
+    text: >-
+      (a) The card-to-computer time line is fitted only on the markers inside the one
+      unbroken card stretch that holds the Run's 96 slices. Markers in other stretches are
+      listed with the reason and left out. If the slices, or the markers they need, span more
+      than one stretch, the Run fails loudly with the numbers. (b) Each slice starts at its
+      condition's start and is exactly 2,500 card samples and 1,250 live samples long (the
+      preregistered 10-second slice). The computer's "condition ended" time is not used to
+      cut the slice. A slice fails loudly if fewer than 1.5 seconds of same-rate, white-screen
+      recording (the filter-isolation guard) follow its last sample before the next
+      refresh-rate or screen change. Any slice that runs past "ended" at all is reported, with
+      the overlap in milliseconds. So that good slices aren't failed by milliseconds, the
+      software holds the white screen 50 ms beyond the 1.5-second guard before any change.
+      (c) No padding, copying, interpolation or shifting of samples is applied, and the
+      fit-quality limits apply.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-77
+    title: Close command silent after a radio lock
+    text: >-
+      If the board goes silent after the close command `j` (the radio lock at the close), the
+      software runs the D-74 recovery (one burst, confirm the link, restore the settings),
+      then sends `j` once more. A reply confirms the close. If the link is confirmed but `j`
+      is silent again, the firmware stays silent on `j` only when no file is open, so the
+      first `j` closed the file and only its reply was lost; this is recorded loudly as
+      "closed, reply lost", with the evidence, and the Run continues. The card cannot show
+      whether a file was closed, so this rests on the firmware's rule. Anything else stops the
+      Run.
+    text_status: recorded
+    amended_by: [D-88]
+    source: Final rule of the study protocol.
+
+  - id: D-78
+    title: Confirmatory hypothesis structure
+    text: >-
+      (a) H1, the interference exists: on the SD card, the unfolded 1st harmonic at each
+      refresh rate (72, 80, 90, 120 Hz). Four tests, one family. (b) H2, aliasing (the
+      interference appears at its predicted folded position): H2a.1, H2a.2, H2a.3 on the live
+      stream, harmonics 1, 2 and 3; H2b.2 and H2b.3 on the SD card, harmonics 2 and 3; four
+      tests each, each harmonic its own family; H2 is tested whatever H1's result. (c) Every
+      test is the within-recording comparison: power at the target position with the headset
+      at that refresh rate, minus power at the collision-safe other rates in the same
+      recording. One number per Run, tested one-sided over the 24 Runs, or over the 12
+      reversal-pair means when that recording's own run-order check trips. Holm within each of
+      the six families of four. Each family keeps its own 5% error rate, and the report says
+      so. (d) A component with no collision-safe control is reported as not evaluable, never
+      forced. (e) Supporting, not confirmatory: beside H2a, the difference of differences at
+      each live fold position (the live rise minus the card rise), to show that the live rise
+      is specific to the live stream. It is used only where the card is screened clean at that
+      position. (f) The "card decides" rule (D-42), and D-53's card-only run-order basis, do
+      not apply. The live stream's results count in their own families.
+    text_status: recorded
+    amended_by: [D-82, D-149, D-178]
+    source: Final rule of the study protocol.
+
+  - id: D-79
+    title: Data forms
+    text: >-
+      Three forms are analysed in full: raw, which decides (the question is whether the
+      interference exists); high-pass 1 Hz plus notch 50 Hz (supporting); high-pass plus notch
+      plus low-pass 40 Hz (supporting: does the folded interference survive a typical lab
+      pipeline?). Targets above 40 Hz are reported as not applicable for this form. No
+      no-notch or BrainFlow variant is analysed.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-80
+    title: Slice-level dependence, descriptive only
+    text: >-
+      Per component, the lag-1 autocorrelation of slices within a Run, the share of variation
+      between Runs (intraclass correlation), and the effective number of independent slices.
+      No decision uses it.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-81
+    title: The run-order switch
+    text: >-
+      A recording's tests switch from the 24 Runs to the 12 reversal-pair means only when that
+      recording's run-order check shows a positive lag-1 correlation above the predefined
+      threshold or a significant trend. A negative correlation does not trigger the switch,
+      because it makes the 24-Run test conservative, not over-confident, and switching on it
+      inflates the false-positive rate. Both statistics are computed and reported. The error
+      rates of the rule are those of the D-149 calibration of the eight-test families.
+    text_status: recorded
+    amended_by: [D-149]
+    source: Final rule of the study protocol.
+
+  - id: D-82
+    title: Remaining analysis choices
+    text: >-
+      (a) Control screening: each recording has its own list of collision-safe control rates,
+      screened against that recording's own target position (harmonics 1–4 of each candidate
+      rate, 1 Hz guard). The difference of differences needs the card clean at the live
+      position (D-78 e). (b) Implementation choices: the 40 Hz low-pass is a 4th-order
+      Butterworth applied forwards and backwards, after the notch; a data failure in any test
+      makes its family not evaluable; no multiple-test correction on the supporting difference
+      of differences; the D-44/D-54 sensitivity uses the raw form. (c) Descriptive addition:
+      for each test, the largest interference compatible with the data (the upper confidence
+      bound of the effect), shown side by side across frequencies with the minimum detectable
+      amplitude. The report can then say which refresh rates showed the least interference
+      without claiming any is safe from a non-significant test. No decision uses it.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-83
+    title: Robustness checks mirror the confirmatory tests
+    text: >-
+      The extra robustness checks run the same way as the main tests: on all 24 tests, each
+      recording separately, and on the reversal-pair means wherever the main test switched to
+      them. They decide nothing. Two descriptive additions are kept: the "Reading" column in
+      the live-minus-card table, naming which of the three cases (pure folding, both, genuine
+      signal) each row looks like from its intervals; and one sentence naming any test where
+      the rank-based check disagrees with the main test.
+
+      ANOVA and Friedman also switch to the 12 reversal-pair means wherever the main test for
+      that component on that recording switched. The slice-level mixed model works on
+      individual 10-second slices rather than per-Run averages, so the pair-means rule does not
+      apply to it.
+    text_status: recorded
+    amended_by: [D-149]
+    source: Final rule of the study protocol.
+
+  - id: D-84
+    title: Analysing technical-validation campaigns as a pipeline test
+    text: >-
+      A technical-validation campaign may be put through the analysis and report in
+      pipeline-test mode, to test the software on real recordings (failed and repeated Runs,
+      real noise, drift and file handling). Its report is marked as a pipeline test, is never
+      cited as a result, and its data never join Main. During such a campaign the headset is
+      kept at least 1 m from the phantom, as far as its USB cable allows and not facing it, so
+      the recordings cannot show the interference the study is about.
+    text_status: recorded
+    amended_by: [D-152]
+    source: Final rule of the study protocol.
+
+  - id: D-85
+    title: A Run does not start without a confirmed headset
+    text: >-
+      A Run does not start without a confirmed headset. If, after the wake and
+      re-establishing steps, the headset cannot be confirmed lit and in VR, the Run stops
+      before any refresh-rate condition is recorded. The baseline and contact check already
+      recorded are kept with the aborted attempt and never used. There is no path that carries
+      on when the headset is unconfirmed.
+    text_status: recorded
+    amended_by: []
+    superseded_wording: >-
+      None in force; the text above is the rule.
+    source: Final rule of the study protocol.
+
+  - id: D-86
+    title: The between-sittings contact check
+    text: >-
+      A contact check made at a reconnect during a paused campaign applies the 500 kΩ and
+      3×-median rules, for information only: it blocks nothing (D-137). The 2× rule is not
+      applied to it, because there is no earlier scan of the same Run to compare with. Every
+      Run keeps its own before-Run and after-Run scans with all three rules.
+    text_status: recorded
+    amended_by: [D-137]
+    source: Final rule of the study protocol.
+
+  - id: D-87
+    title: A technical-validation campaign may continue across a software update
+    text: >-
+      A technical-validation campaign may continue across a software update. At a resume
+      after a code change, the protocol is re-signed as "Agent Test" on the new version and the same
+      campaign carries on. Every attempt records the code version it ran on, and the
+      technical-validation report lists the Runs per version. For Main, a code change blocks a
+      Main campaign from resuming.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-88
+    title: A cut-off close reply counts as a lost reply
+    text: >-
+      A reply to the D-77 close command that begins correctly but is cut off by the radio
+      counts as a lost reply (`closed_reply_lost`). The complete Run is kept and the cut-off is
+      recorded loudly. It never counts as a confirmed close.
+    text_status: recorded
+    amended_by: []
+    amends: D-77
+    source: Final rule of the study protocol.
+
+  - id: D-89
+    title: What the freeze locks
+    text: >-
+      The freeze locks the data-collection software and the confirmatory analysis method.
+      Report presentation (layout, wording, figures) may still change after the freeze,
+      provided it changes no number and no verdict, and every change is recorded.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-90
+    title: Automatic retry for Main
+    text: >-
+      Main campaigns use the same automatic in-app retry as technical validation (1 x 60 s,
+      2 x 120 s, 3 x 180 s, then as D-113 and D-120 set out). A contact check that names channels is
+      never retried. The acceptance, slot-repeat and pair-repeat rules are not affected.
+    text_status: recorded
+    amended_by: [D-113, D-120]
+    source: Final rule of the study protocol.
+
+  - id: D-91
+    title: The independent audit is not a gate before first collection
+    text: >-
+      The independent audit is not a gate before first collection. The audit reviews the
+      frozen version while Main collects. A finding can still block analysis or the report.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-92
+    title: Main may continue across a reconnect
+    text: >-
+      When a Main campaign pauses and the board is reconnected (a dropout or a battery swap),
+      the same Main campaign may resume, automatically under D-90's retry or after a person's
+      battery swap. The between-sittings contact check of D-86 (the 500 kΩ and 3×-median
+      rules) is made at that reconnect for information only and blocks nothing (D-137). Every
+      Run keeps its own before-Run and after-Run scans with all three rules. A contact check
+      that names channels is never retried, and a code change blocks a Main resume.
+    text_status: recorded
+    amended_by: [D-137]
+    source: Final rule of the study protocol.
+
+  - id: D-94
+    title: The exploratory mixed model is fitted with BFGS
+    text: >-
+      The exploratory epoch-level mixed model is fitted with the BFGS optimiser, not L-BFGS,
+      with the same model, the same fixed starting value, one attempt with no refitting, and
+      the same pass checks. The record states the fitting settings actually in effect. A fit
+      whose likelihood is not finite is reported as failed for that reason. Before the freeze,
+      the per-recording model is validated by simulation, and the result is kept. The model is
+      exploratory: it decides nothing and is never a fallback.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-93
+    title: Main's operational QC limits
+    text: >-
+      The five clock-timing limits (absolute drift and the RMS, median, 95th-percentile and
+      largest residuals) are each set to the worst value among the 24 accepted
+      technical-validation Runs of campaign 87b4be1f, multiplied by 1.5. The VR-timing limits
+      equal the time limits a Main Run already enforces on itself. The four basic
+      limits (sync-mark count, span covered, SD sample rate minimum and maximum) are set as the
+      limits press sets them. A later limits press does not reset the five clock-timing
+      limits. The exact numbers of the quality-limits table (D-112) are signed before Main.
+    text_status: recorded
+    amended_by: [D-112, D-113, D-132]
+    source: Final rule of the study protocol.
+
+  - id: D-95
+    title: A lost marker
+    text: >-
+      A lost marker is always shown in the record and the report; whether the Run counts is set
+      by D-103 and D-134. A missing or unreadable SD file is reported with the "this SD file is
+      missing or unusable" button and its pair is re-recorded (D-103).
+    text_status: recorded
+    amended_by: [D-103, D-134]
+    source: Final rule of the study protocol.
+
+  - id: D-96
+    title: SD corrupt rows (detect, repair, per-condition floor)
+    text: >-
+      A corrupted SD row (one sample where the board, stalled by a slow card write, read one
+      chip's data twice, identified exactly by the chip's status code in the data) is repaired by
+      linear interpolation from the samples immediately before and after it, on the affected
+      chip's channels only. Every repair is recorded in the extraction record and listed in the
+      report. If two or more consecutive rows are corrupted, the epoch is instead marked not
+      evaluable on the SD recording; a Run still counts if no condition loses more than 1 of its
+      24 SD epochs this way, otherwise its pair is re-recorded.
+    text_status: recorded
+    amended_by: [D-116, D-135]
+    source: Final rule of the study protocol.
+
+  - id: D-99
+    title: Synthetic Run intercept and recoverable-only LMM expectation
+    text: >-
+      The synthetic test data get realistic Run-to-Run variation, and the synthetic test
+      expects the exploratory mixed model to recover only clearly real effects.
+    text_status: recorded
+    amended_by: [D-101]
+    source: Final rule of the study protocol.
+
+  - id: D-97
+    title: Headset-verification time and its limit (row 12)
+    text: >-
+      At a boundary where the refresh rate changes, the recorded headset-verification time
+      (quality limit row 12) includes the time spent re-checking until the headset reports the
+      new rate, as it does where the rate stays the same. The headset may take up to 10 s to
+      confirm the new rate: the verification timeout and the row 12 limit are both 10.0 s.
+    text_status: recorded
+    amended_by: [D-113]
+    source: Final rule of the study protocol.
+
+  - id: D-98
+    title: Slice placement on the computer's clock
+    text: >-
+      The 10-second slices are placed on the computer's clock: each slice is placed from the
+      recorded send times of the marker bytes, with no new recording. The live-stream
+      timestamps are not corrected at the source (D-102). The latency allowance (measured bound
+      25–54 ms) and the treatment of a hidden board pause between anchors are set by D-115.
+    text_status: recorded
+    amended_by: [D-102, D-115, D-116, D-135]
+    source: Final rule of the study protocol.
+
+  - id: D-100
+    title: Sensitivity check with repaired SD windows dropped (appendix table)
+    text: >-
+      The report adds a sensitivity check: the main results (H1–H3) are recomputed with every window that contains a repaired card row dropped instead of repaired, and shown next to the main results in an appendix table. The main results stay as D-96 defines them.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-101
+    title: The synthetic Run intercept is 1.0 dB
+    text: >-
+      The synthetic per-Run offset is 1.0 dB, below the real data's 1.6–2.3 dB. The synthetic
+      test is checked across many random seeds to still recover the planted effects at that
+      size, and the result is reported.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-102
+    title: Save each live chunk's computer read time and sample count (record only); replay the live-clock fix offline
+    text: >-
+      The live-clock fix is not applied and the signed D-93 limits stay as they are. The
+      software saves, for every chunk of live data, the time the computer read it and how many
+      samples it held; nothing checks these values. Whole Runs recorded with it are used to
+      compare the SD-card drift estimate with an exact offline replay of the fix, and the
+      result is reported. The fix is also replayed offline on a complete technical-validation
+      campaign, to report what the five clock-timing limits would be.
+    text_status: recorded
+    amended_by: [D-132]
+    source: Final rule of the study protocol.
+
+  - id: D-103
+    title: SD-file failures and re-recording
+    text: >-
+      SD-file failures and re-recording. (1) For linking the card file, a Run may lose at most 3
+      of its 96 condition-onset markers (a marker is lost when both of its copies are missing),
+      and never the first or the last; Main's quality check then fails it (D-134), and every loss is shown in the record and the
+      report. A Run that loses more, loses its first or last onset, or loses its Run-start or
+      Run-end marker is unusable. (2) A Run that is unusable, has no SD file, or fails a quality
+      check has its pair re-recorded. There is no limit on the number of re-records, for any
+      cause; a re-record is triggered only by an objective failure, never by what the results
+      show, and every attempt is kept and reported with the reason it failed. (3) A pair is
+      re-recorded as soon as possible: immediately if the failure is found during the sitting,
+      otherwise at the next sitting. (4) No re-record is allowed once the analysis has started;
+      the analysis starts only after all 24 Runs are accepted. (5) A pair that fails again is
+      re-recorded again under the same rules.
+    text_status: recorded
+    amended_by: [D-105, D-134]
+    source: Final rule of the study protocol.
+
+  - id: D-104
+    title: Technical validation has the same SD handling; card-file matching, duplicates, full file
+    text: >-
+      (6) The technical-validation campaign has the same SD-failure handling and re-record
+      button as Main, so that it is as close to Main as possible. (7) A card file is bound to
+      its campaign, Run and attempt as D-106 sets out. (8) An exact duplicate card file
+      (byte-identical) is deleted, keeping one copy, both before and after the software is
+      sealed; each deletion is logged with the file's checksum. (9) A card file that filled up
+      and was closed by the board is treated as unusable and its pair is re-recorded.
+    text_status: recorded
+    amended_by: [D-106]
+    source: Final rule of the study protocol.
+
+  - id: D-105
+    title: When the analysis has started; a full card file is rejected
+    text: >-
+      The analysis counts as started at the first statistical analysis run; data extraction and
+      quality checks do not count. A card file that is full (it reached its capacity or carries
+      the board's end-of-file summary) is rejected. There is no separate check of the file's
+      length against the Run: a Run that our software ended abnormally is recorded as such in
+      its logs and handled there.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-106
+    title: A card file is bound to its campaign, Run and attempt by the markers
+    text: >-
+      A card file is bound to its campaign, Run and attempt by the identity fingerprint in its
+      Run-start and Run-end markers, which is made from all three and must match what the
+      computer sent; the file name the board reported when it opened the file must also match.
+      This is D-104 (7). The file checksum is used only to find exact duplicates and files
+      already attached (D-104 (8)). There is no separate duration check or campaign file pool.
+      The 24 Runs recorded before this fingerprint keep their existing fingerprint.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-107
+    title: Dead-task detection is on; the over-time check is set by D-131
+    text: >-
+      A Run whose control has died is ended automatically, and a full card file is rejected
+      (D-105), so a Run that is stuck but still alive loses time, not data. The Run over-time
+      check is armed as D-131 sets out.
+    text_status: recorded
+    amended_by: [D-131]
+    source: Final rule of the study protocol.
+
+  - id: D-108
+    title: There is no separate rule on marker order; the timing checks cover it
+    text: >-
+      There is no separate rule on marker order. A card file whose markers are out of order is
+      left to the timing checks.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-109
+    title: Free disk space required before every Run is 2 GB
+    text: >-
+      Before every Run, Main and technical validation alike, the software requires at least 2 GB of free disk space; if there is less, the Run does not start and the operator is told to free space without deleting evidence, then continue. There is no separate check during a Run; if the disk fills during a Run anyway, the Run is stopped and its card file closed.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-110
+    title: Run screenshots are saved shrunk to one-eighth size in 8-bit grayscale
+    text: >-
+      Each Run's screenshots are saved as the whole headset view shrunk to about one-eighth of its width and height, in 8-bit grayscale. The automatic check of each screenshot runs on the full-size, full-colour image before it is shrunk, and its result is stored. Screenshots already saved are not changed.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-111
+    title: "The project Python environment is built from the lock files"
+    text: >-
+      The project's Python environment (.venv) is built from the locked package list, using the eegvr-py3137 environment rather than the package cache; Python is 3.13.7 and the lock files are not changed.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-112
+    title: QC row 16 (refresh-rate tolerance) is not in the quality-limits table
+    text: >-
+      QC row 16 (refresh-rate tolerance) is not in the D-93 quality-limits table, which therefore has fifteen limits. The rule itself is in force during every Run: the headset's confirmed refresh rate must be within 0.5 Hz of the requested rate before a condition starts, otherwise the Run stops. The time the headset takes to confirm a new rate is limited by row 12 (at most 10 s, D-97).
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-114
+    title: The five clock-timing limits of D-93 are not re-measured; a re-run checks them
+    text: >-
+      The five clock-timing limits of D-93 are not re-measured: they judge how the card recording lines up with the computer's marker times, which D-98 does not change. As a check before the freeze, a start-to-finish re-run scores all 24 accepted technical-validation Runs against these five limits with the current software.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-115
+    title: "Slice timing: latency allowance 0 ms; uncertain slice starts kept as placed and flagged"
+    text: >-
+      Slice timing for D-98. (a) The latency allowance is 0 ms: each slice starts at the recorded send time of its marker. (b) A slice whose start is uncertain because of a hidden board pause, or whose live-stream start is late because radio rows were lost, is kept as placed and not corrected; each such slice is flagged and listed in the record and the report. This holds because in a Main Run the display is already white at the condition's refresh rate for about 3 s before every condition starts and stays at that rate for 1.5 s after it ends, so these uncertainties (at most about 0.6 s) stay inside the same condition.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-116
+    title: "Window refusal, corrupt card rows, firmware, live-stream losses"
+    text: >-
+      (1) A window is refused only by the D-98 placement integrity checks (the start-row sign check and the live-lag check), and any such refusal stops that Run's extraction; a card-against-live sample check (C2) is not a rule, and hidden-pause readings are recorded, not rules. (2) Every isolated corrupt card row is repaired (D-96); two or more consecutive corrupt rows make that window not evaluable; a Run counts if no condition loses more than 1 of its 24 card windows. (3) The board firmware is the stock v3.1.2, and corrupt rows are handled by D-96. (4) Live-stream losses are recorded and reported, the live window is 1,250 rows, and no live window is excluded for a loss. Before the freeze, the wireless-tested confirmatory families (H2a) are re-run on the 24 technical-validation Runs with the live windows that lost samples left out, as a check of (4).
+    text_status: recorded
+    amended_by: [D-135]
+    source: Final rule of the study protocol.
+
+  - id: D-117
+    title: "A Run interrupted during a sitting: the first Run of a pair is re-run alone; from the end of the first Run to the end of the second, the whole pair"
+    text: >-
+      A Run interrupted during a sitting: if it is the first Run of its reversal pair, only that Run is re-run. If the interruption falls anywhere from the end of the first Run to the end of the second Run of the pair, the whole pair is re-run, and the first Run is kept as a superseded attempt with the reason recorded. Any interruption counts: an operator Stop, an automatic stop, a backend restart, or a pause of any kind, by the operator or automatic. This applies to Main and technical validation alike, and is separate from the re-record of a pair whose card file proves missing or unusable after the sitting (D-103).
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-118
+    title: "A refresh change is verified by the headset's USB mode plus the page's frame timing"
+    text: >-
+      A refresh change in a Run counts as verified when the headset's own mode, read over USB, shows the target rate and the headset page's own frame timing shows the target rate; the page's acknowledgement of its own refresh request is recorded when it arrives but is not required, because on the Quest 2 the USB setting overrides the page's request. Deadlines and all other checks are not affected. This applies to Main and technical validation alike.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-113
+    title: Wait limits
+    text: >-
+      (a) The overall limit of every boundary between conditions, whether or not the rate
+      changes, is the approved settling time plus 20 s. (b) The screenshot limit (row 13) is
+      15 s. (c) Rows 13 and 14 are checked on the Run's record after the Run, not during it,
+      and the signed text says so. (d) Row 12 is measured from the refresh command to the
+      headset's first matching read. (e) The wait for the browser's refresh evidence is 10 s
+      after a rate change and 8 s when the rate stays the same, and the evidence-queue drain is
+      5 s. (f) A Run stopped by a headset-timing failure (acknowledgement or browser evidence
+      too late, rate not confirmed, boundary over its limit, adherence stop) is retried
+      automatically like the other D-90 stops; nothing recorded is discarded. (g) After the
+      D-90 retries, up to 6 further automatic retries are made, 10 minutes apart, before the
+      operator is called. (h) The smaller engineering waits W-26, W-30, W-31, W-32, W-35 and
+      W-36 are set as in the wait-limits review. The D-97 10 s limit applies to the runtime
+      re-read and to row 12 alike; re-recording is governed by D-103; the stream-loss watchdog
+      is 2 s.
+    text_status: recorded
+    amended_by: [D-120]
+    source: Final rule of the study protocol.
+
+  - id: D-119
+    title: A Run's initial-condition preparation is a same-rate boundary when the headset already shows the first condition's rate
+    text: >-
+      At a Run's initial-condition preparation, if the headset's own mode read over USB already shows the first condition's rate before the refresh request, that boundary is judged as a same-rate boundary: it is verified when the USB mode and the headset page's own frame timing show that rate, using the same-rate evidence thresholds, and no frame-rate-change event is required. All other checks and deadlines are not affected. This applies to Main and technical validation alike.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-120
+    title: Automatic retries of a Run stop when the same check fails for the same reason twice in a row, or after 30 minutes
+    text: >-
+      During a campaign, automatic retries of a Run stop and the campaign pauses with an alarm when the same check fails for the same reason twice in a row, or when the automatic retries of that Run have taken 30 minutes in total, whichever comes first. This applies to Main and technical validation alike; all other retry rules are not affected.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-121
+    title: "The new impedance method runs under the current method id, everywhere"
+    text: >-
+      The impedance method (bias not included, SRB2 connected; 4th-order Butterworth band-pass 27–37 Hz around the 31.25 Hz lead-off tone; median of five 1-s windows; the same formula with 2,200 Ω) is used under the current method id everywhere the method is used. The earlier method is kept under a legacy id only so that old records can be investigated. The 2×, 3×-median and 500 kΩ rules are unchanged.
+    text_status: recorded
+    amended_by: [D-129]
+    source: Final rule of the study protocol.
+
+  - id: D-122
+    title: Timing QC levels for refresh-stabilization intervals are set from the approved settling duration
+    text: >-
+      Timing QC levels for refresh-stabilization intervals: WARN when the duration error exceeds 50% of the approved refresh settling duration; CRITICAL when it exceeds 80% of it. Stimulus-epoch and filter-isolation-guard intervals use the 30 ms / 100 ms levels. This applies to Main and technical validation alike.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-123
+    title: "Refresh verification counts missed frames only after the headset confirms the new rate"
+    text: >-
+      Refresh verification counts missed frames only from frames delivered after the headset has confirmed the new rate by its frame-rate-change event; the USB mode read is not a confirmation source for this count. The missed-frame allowance is not affected. This applies to Main and technical validation alike.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-124
+    title: "The headset's battery level and temperatures are recorded for information at campaign start, between Runs and at campaign end"
+    text: >-
+      The headset's battery level and temperatures are read over USB (read-only) and recorded at the start of each campaign, between Runs before the next Run starts, and at the end of the campaign. They are recorded for information only and do not stop or exclude any Run. This applies to Main and technical validation alike.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-125
+    title: "Every board configuration readback compares the board's global registers"
+    text: >-
+      After every board configuration readback, the board's global registers (CONFIG1, CONFIG2, CONFIG3, CONFIG4 and LOFF, on both chips) are compared with the values the configuration requires. A mismatch is treated like a channel-setting mismatch: board use stops before any recording, and the operator is told. This applies to Main and technical validation alike.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-126
+    title: "The technical-validation wording describes what was built; the mounted headset is first recorded in Main"
+    text: >-
+      The technical-validation wording describes what was built: staged hardware checks plus a validation campaign with the headset 1 m away. The mounted headset is first recorded in Main.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-127
+    title: "Every board connect and every Arm reads the board's settings back and compares them"
+    text: >-
+      Every board connect and every Arm reads the board's settings back and compares them; it is the same check as D-125. A mismatch or an unreadable reply stops board use before any recording.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-128
+    title: "The final technical-validation campaign is 6 Runs; Main's clock-timing limits stay from the 24-Run campaign"
+    text: >-
+      Main's clock-timing limits are the ones derived from the data of the 24-Run technical-validation campaign. The final software is validated by a 6-Run technical-validation campaign run in line with Main procedures. A further 24-Run test campaign on the final software is optional and is not part of the plan.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-129
+    title: "The new impedance method starts its band-pass filter from steady state and keeps all five windows"
+    text: >-
+      The band-pass filter of the new impedance method starts from its steady state for the first sample (scipy sosfilt_zi initial condition), and all five windows are kept.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-130
+    title: "The D-50 headset response check drives all 12 directed transitions between the four study rates"
+    text: >-
+      The D-50 headset response check drives all 12 directed transitions between 72, 80, 90 and 120 Hz, every ordered pair once.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-131
+    title: "The orphan-Run watchdog's overrun check is armed with a fixed margin of 20 minutes"
+    text: >-
+      A Run still active 20 minutes past its planned span is ended aborted through the normal stop (card file closed first); a Run whose control has died is ended the same way.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-132
+    title: Main's five clock-timing limits after Run 13 is refit
+    text: >-
+      Main's five clock-timing limits are the worst value among all 24 Runs of campaign 87b4be1f, multiplied by 1.5, after the one wrongly paired anchor in Run 13 is removed and that Run is recomputed. The limits are 317.909 ppm (absolute drift), 0.0686187 s (RMS residual), 0.0497676 s (median residual), 0.128612 s (95th-percentile residual) and 0.14335 s (largest residual).
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-133
+    title: The broad maps' Greenhouse-Geisser epsilon is the textbook estimator from residual covariance
+    text: >-
+      The per-point Greenhouse-Geisser epsilon of the three exploratory maps is the textbook estimator: the covariance of the residuals with both the Run means and the condition means removed, the same as the scalar ANOVA path, so a fixed condition offset does not change it. This is a documented deviation from the MNE check of the corrected p.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-134
+    title: A lost onset marker is fine for linking the SD file but fails Main's quality check
+    text: >-
+      A lost marker is fine for linking the SD file, but fails Main's quality check, so the pair is re-recorded straight away, the normal way, with no new method.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-135
+    title: The extraction feasibility checks (the placement refusals and the D-96 floor) run inside Main's quality check, before a Run is accepted
+    text: >-
+      The extraction feasibility checks run as part of Main's quality check, before acceptance, so a bad Run gets its pair re-recorded the normal way.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-136
+    title: The methodology digest is hashed and checked only at Main admission and for a Main signature; elsewhere it is recorded and blocks nothing
+    text: >-
+      The methodology file is hashed, and that digest is checked only at Main admission and for a Main signature. For development, technical validation and non-Main signatures the digest is recorded in every Run, signature and campaign record but blocks nothing, so a technical-validation campaign may continue across a methodology change. The lock applies to Main.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-137
+    title: The sitting contact check after a board reconnect is information only and blocks nothing
+    text: >-
+      The contact check made after a board reconnect, for technical validation and Main alike (D-86, D-92), is information only and blocks nothing. It is measured, recorded and shown, but it never stops a resume, a pause or a Run start. The pre-run checks validate the contacts. The within-Run 2× end-of-Run rule is not affected.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-138
+    title: After a failed Run 1 attempt with no data recorded, a changed dongle or firmware keeps Main blocked until the recorded hardware is back
+    text: >-
+      When an attempt of Run 1 has failed and no data has been recorded in the Main collection, a changed USB dongle or changed board firmware keeps Main blocked. Main stays blocked until the recorded board and dongle are connected again, or until the investigator decides otherwise. Starting a new campaign does not reset this.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-139
+    title: The digest re-check at each Run start re-reads a file once after a read error
+    text: >-
+      When the digest re-check at a Run's start cannot read a file because of a read error, it reads the file once more straight away and records that re-read in the evidence. A mismatch, a missing file, bad JSON, a schema error or any other error is never re-read and refuses the Run.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-140
+    title: The EEG preflight at each Run keeps two of its five parts
+    text: >-
+      The EEG preflight at each Run's start checks two parts: samples arrived in the last 2 s, and no stream loss is already latched. It does not check the board's streaming source and flags, the electrode-contact record or the marker/AUX path; the Run's own start covers them.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-141
+    title: Main End is stated in the preregistration's stopping-rule paragraph
+    text: >-
+      The stopping-rule paragraph of the preregistration states, after its first sentence: "A person may end a paused Main collection (Main End, with the operator's name recorded); its accepted runs are kept, and the analysis still cannot start with fewer than 24 accepted runs."
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+    applied_as: >-
+      The sentence is applied as quoted in the text, with "runs" in lower case, per the naming of D-142.
+  - id: D-142
+    title: "The preregistration text: limitations, data availability, protocol strings and naming"
+    text: >-
+      The preregistration text carries the whole known-limitations bullet, including D-138, and names the companion files in the Data availability paragraph. The two protocol description strings use the study naming. Publication covers Main only. In the preregistration, the study naming is campaign, run, permutation and epoch: "Run" and "slice" are not used, the meaning-sensitive lines use "cut epoch", and a glossary defines the terms.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+    applied_as: >-
+      Each part is applied as stated in the text. The two protocol description strings read "Impedance is checked before and after each run, not between epochs." and "...because impedance is not sampled between epochs."
+  - id: D-149
+    title: Fp1 and Fp2 are a second confirmatory region beside the whole head
+    text: >-
+      Each of the six confirmatory families holds eight tests: the four refresh rates, each on
+      two regions fixed before any Main data. The regions are the whole head (all sixteen
+      channels, the equal-weight linear mean of the sixteen channel powers, as before) and the
+      display-proximal pair, Fp1 and Fp2, the electrodes nearest the headset's display and face
+      cushion (the equal-weight linear mean of the two channel powers). Every other step is the
+      same for both regions: the same epochs and exclusions, target integration, single dB
+      conversion, collision-safe controls, run-level contrast and one-sided test, with the
+      run-order check made per recording, component and region. Holm's correction runs over all
+      eight tests of a family, so each family still holds its familywise error at 5%; neither
+      region gates the other; there are 48 tests in all. The noise floor and the minimum
+      detectable amplitude are computed for each region from its own aggregate. The rank check,
+      the analysis of variance and the Friedman test go to eight per family; the mixed model
+      stays on the whole head with Holm sets of four, and the difference of differences stays on
+      the whole head, uncorrected. The null calibration is re-run with the eight-test families at
+      between-channel correlations of 0, 0.5 and 0.9, and the report quotes the highest
+      false-positive rate and the lowest power. The exploratory maps are unchanged.
+    text_status: recorded
+    amended_by: [D-178]
+    source: Final rule of the study protocol.
+
+  - id: D-152
+    title: The technical-test headset placement is at least 2 m
+    text: >-
+      During a technical-validation campaign the headset is kept at least 2 m from the phantom
+      and not facing it: "Always 2 m or more." The experimenter's placement confirmation, the pipeline-test report
+      line and the Run page say "at least 2 m". A placement confirmation made with the earlier
+      statement "at least 1 m" stays readable, and its report line quotes the distance of the
+      statement it holds.
+    text_status: recorded
+    amended_by: []
+    amends: D-84
+    source: Final rule of the study protocol.
+
+  - id: D-160
+    title: Card epochs with rows lost at slow card writes are kept unchanged
+    text: >-
+      A card epoch in which the board lost rows while it paused for a slow card write is kept
+      unchanged: it is still the 2,500 consecutive card rows from its start, so it spans 10 s
+      plus the pause; it is not padded, interpolated, cut or re-placed, and it is not excluded
+      for the loss. The report states this in its limits section, with how the software flags
+      such epochs.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+
+  - id: D-178
+    title: The third-harmonic families are exploratory
+    text: >-
+      H2a.3 (live stream) and H2b.3 (SD card), the two third-harmonic families, are exploratory,
+      not confirmatory. Four confirmatory families remain, H1, H2a.1, H2a.2 and H2b.2, eight tests
+      each, 32 in all, each with Holm's correction over its own eight tests. The two exploratory
+      families are still computed with the same test and reported, labelled exploratory, and are
+      in no confirmatory Holm family. Reasons: the converter's sinc filter weakens the third
+      harmonics by 40 to 83 dB; and at the declared display rates the 5th harmonic of 72 Hz lies
+      0.01 Hz from the 3rd harmonic of 120 Hz, on the SD card and on the live stream alike, outside
+      the harmonic 1-4 control screen, so 72 Hz is not a clean control for the 120 Hz third
+      harmonic.
+    text_status: recorded
+    amended_by: []
+    amends: [D-78, D-149]
+    source: Final rule of the study protocol.
+
+  - id: D-179
+    title: Equivalence tests beside the confirmatory tests, and both forms of every test
+    text: >-
+      Beside each of the 32 confirmatory tests, two one-sided t tests (equivalence) on the same
+      Run-level contrast in dB and the same unit of analysis as the confirmatory test (the 24
+      Runs, or the 12 pair means when the run-order check switches): bounds -3 dB and +3 dB,
+      each one-sided at alpha 0.05, which is the same as the 90% interval of the mean contrast
+      lying inside the bounds. 3 dB is the threshold the report uses for its sensitivity
+      statement; a +3 dB contrast means the target band holds twice the power under the active
+      condition. Per test the report gives the two p values, the 90% interval and a label:
+      "effect detected" (the confirmatory test is significant after Holm), "equivalent within
+      3 dB" (the two one-sided tests are significant) or "inconclusive" (neither). There is no
+      multiplicity correction for the equivalence tests: a claim of negligibility is made test by
+      test, never for a family as a whole. Equivalence results are secondary and cannot alter a
+      confirmatory result. The run-order rule stays as registered (the check designates the
+      form and the confirmatory result follows the designated form), but the report prints both forms of
+      every test, on the 24 Runs and on the 12 pair means, side by side, with the check's trend
+      p value and lag-1 correlation and the form it designates; the same holds for the
+      equivalence tests.
+    text_status: recorded
+    amended_by: []
+    source: Final rule of the study protocol.
+    applied_as: >-
+      A test that is significant after Holm and also equivalent within 3 dB is labelled "effect
+      detected" with the note "(also within ±3 dB)" beside the label wherever it is printed; only
+      the designated form gets a label. Below the decision floor no label is issued; for
+      a family that is not evaluable every test is labelled not evaluable.

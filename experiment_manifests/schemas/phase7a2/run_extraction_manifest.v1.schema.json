@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1.phase7a2.run_extraction_manifest.v1",
+  "title": "Sealed Run extraction manifest",
+  "type": "object",
+  "required": ["schema_version", "run_id", "extraction_id", "identity", "policy", "source_bundle_ref", "scientific_purpose", "allocation_slot_ref", "allocation_slot_entry_digest", "reversal_pair_id", "reversal_role", "array_metadata", "completeness_summary", "confirmatory_eligibility", "edge_crop_applied"],
+  "properties": {
+    "schema_version": {"const": "run_extraction_manifest.v1"},
+    "extraction_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "confirmatory_eligibility": {"enum": ["unresolved_policy", "blocked", "ineligible"]},
+    "edge_crop_applied": {"const": false},
+    "array_metadata": {"type": "object"},
+    "completeness_summary": {"type": "object"}
+  }
+}

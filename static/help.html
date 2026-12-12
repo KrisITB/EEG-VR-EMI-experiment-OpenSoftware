@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <title>EEG-VR Lab Help</title>
+    <link rel="stylesheet" href="help.css">
+</head>
+<body>
+    <div class="help-shell">
+        <aside class="help-nav">
+            <h1 id="helpTitle">EEG-VR Lab Help</h1>
+            <a href="/">Dashboard</a>
+            <div id="helpNavLinks" class="help-nav-links">
+                <span class="help-loading">Loading help...</span>
+            </div>
+        </aside>
+        <main class="help-main">
+            <a class="back-link" href="/" id="helpBackLink">Back to dashboard</a>
+            <div id="helpContentStatus" class="callout">Loading help from the CMS database...</div>
+            <div id="helpSections"></div>
+        </main>
+    </div>
+    <script src="help.js"></script>
+</body>
+</html>

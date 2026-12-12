@@ -1,0 +1,12 @@
+{
+  "schema": "phase4b_normalized_event_scenarios_v1",
+  "scenarios": [
+    {
+      "name": "constant_offset_and_latency",
+      "host_clock_domain": "synthetic_host_clock",
+      "protocol_version": 2,
+      "sd_sample_indices": [100, 1100, 2100, 3100],
+      "host_observation_times": [4.424, 8.424, 12.424, 16.424]
+    }
+  ]
+}

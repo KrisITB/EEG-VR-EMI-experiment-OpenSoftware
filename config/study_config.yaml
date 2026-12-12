@@ -1,0 +1,281 @@
+schema_version: study_config.v1
+
+# One central study configuration (D-26, the human researcher's decision, GitHub issue #2,
+# 2026-09-12). This file, schema-validated against
+# experiment_manifests/schemas/study_config.v1.schema.json, holds every study parameter and,
+# for each item needing sign-off, an approval line. Gates and Arm read this file directly.
+# See docs/coordination/STUDY_CONFIG_DESIGN_2026-09-12.md for the full design.
+#
+# --- provenance vocabulary, used per-field below ---
+# source: diagnostics | manual | emulator
+#   diagnostics — value produced by a diagnostics-tab measurement tool (e.g. the headset response check)
+#   manual      — value entered by an operator/researcher through the settings screen
+#   emulator    — value is an emulator-only placeholder; REFUSED unconditionally on hardware
+#                 (an emulator-tagged value is valid for emulator runs only)
+#
+# D-43 (human researcher, GitHub issue #2, comment 5750672428, 2026-09-20; round-30 item 3)
+# is SUPERSEDED by D-50 (human researcher, 2026-09-23, PM issue #2 comment 5787067232,
+# round-33 item 0). D-43's fixed 1.5 s value below is RETIRED as the real settling-window
+# source: D-50 replaces the fixed value with a live "headset response check", run as a
+# routine Pre-run step, that drives the same seven refresh-rate changes and reads the
+# headset's own reported settle for each one over ADB/DevTools (the exact method that
+# produced this 1.5 s figure in hardware session 1, 2026-09-05, 0.43-1.0 s -- now automated
+# instead of a one-off measurement frozen here). The real signing path
+# (eeg.protocol_signing.ProtocolSigningService._headset_settling_evidence) now reads
+# vr.refresh_response_check.find_latest_headset_response_check's derived window
+# (max(seven measured values) x 1.5, capped -- see that module) instead of this key.
+#
+# refresh_settling_s below now serves ONE remaining purpose: the EMULATOR default value
+# (eeg.arm_sequence's synthetic/emulator settling path, and any test double that has no
+# real headset response check to read) -- it is no longer consulted for a real hardware
+# signing decision. The boundary-calibration measurement this window used to require is
+# RETIRED and DELETED (D-61; hardware session 5 found no refresh-rate line detectable in the
+# EEG on this rig at all, Astra HS5-04's DC contamination finding).
+#
+# A signed "refresh_settling" approval line is written and re-validated as D-50 only (against
+# the headset-response-check record it was signed with: value, record id, digest, decision),
+# never against this key. A stored D-43 "fixed_window_config" line is not current for any
+# reader, and its writers were deleted (Pre-run clean-up, 2026-10-10, and its fix-forward).
+refresh_settling_s: {value: 1.5, frozen: true}  # emulator default only -- see comment above
+
+# D-56 (human researcher, 2026-10-10, recorded by the PM on GitHub issue #2): the Pre-run
+# quality-limits recording length is fixed at 30 s. Frozen, displayed as static text,
+# never an operator input; the server uses this value and reads no client duration. The
+# crew confirms on the rig (human-present session) that 30 s yields at least
+# operational_qc_thresholds sync_anchors_min_count (5) anchors and reports if not; the
+# value is NOT changed without a new decision.
+quality_limits_recording_s: {value: 30, frozen: true}
+
+operational_qc_thresholds:
+  # The KEY SET, its UNIT and its DIRECTION are all fixed in code
+  # (eeg/operational_qc/thresholds.py THRESHOLD_TABLE) -- this is NOT
+  # "schema TBD". Round 20 item 1 (D-26 stage 2, human researcher's recorded
+  # category-1 decision resolving the PR #191 scope note, GitHub issue #2):
+  # each of the fifteen keys below is renamed to state its own unit and
+  # direction in the name itself (`<measure>_max_<unit>` /
+  # `<measure>_min_<unit>`) -- direction/unit/comparison are fixed knowledge
+  # built into the evaluator (THRESHOLD_TABLE), never re-derived from a
+  # key's name at read time and never supplied by this file. This file
+  # carries only the raw numbers, plus one `source` and one `record` pointer
+  # (path + digest) per set.
+  #
+  # `evidence_digest` / `authored_by` / `authored_on` (round 13 item 3) are
+  # RETIRED, replaced by `record`: a `{path, digest}` pointer to a durable
+  # technical-validation session record living outside this file.
+  # `record` is required, and its `digest` must match the live file's
+  # own canonical_json_sha256, whenever `source: technical_validation`
+  # (eeg.study_config.operational_qc_threshold_authority -- Gate 6's own
+  # read); a mismatch or missing file refuses with "Operational QC threshold
+  # record does not match its recorded fingerprint -- re-run the
+  # technical-validation session." (eeg/routes_pre_run.py's `policy_check`).
+  #
+  # This hardware set still carries the round 19 item 1 PLACEHOLDER values
+  # (derived by the SAME METHOD as the `rehearsal` block below -- copied
+  # verbatim from it), `source: assumed`, and `record: {path: null, digest:
+  # null}` -- explicitly NOT a hardware measurement. `source: assumed` joins
+  # `emulator` and `pending` as a value Gate 6/Gate 3 refuse outright with a
+  # plain-English line. The hardware session later replaces `source` with
+  # `technical_validation`, sets `record` to the real technical-validation
+  # session record's path+digest, and overwrites every placeholder value
+  # below with a real measurement -- not invented by this PR (CLAUDE.md
+  # section 2 rule 2, section 5 category 1).
+  source: assumed
+  record: {path: null, digest: null}
+  thresholds:
+    sync_anchors_min_count: 5                          # count; ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); same-method placeholder copied from operational_qc_thresholds.rehearsal (emulator-measured, see that block's own derivation comment)
+    anchor_temporal_span_min_s: 4.0                     # seconds; ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); copied from the rehearsal set
+    effective_sd_rate_min_hz: 249.0                     # hertz; ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); copied from the rehearsal set
+    effective_sd_rate_max_hz: 251.0                     # hertz; ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); copied from the rehearsal set
+    absolute_drift_max_ppm: 2000.0                      # ppm; ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); copied from the rehearsal set
+    residual_rms_max_s: 0.010                           # seconds; ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); copied from the rehearsal set
+    median_absolute_residual_max_s: 0.005               # seconds; ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); copied from the rehearsal set
+    p95_absolute_residual_max_s: 0.008                  # seconds; ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); copied from the rehearsal set
+    absolute_residual_max_s: 0.010                      # seconds; ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); copied from the rehearsal set
+    changed_rate_boundary_timeout_max_s: 15.0           # seconds; ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); copied from the rehearsal set (NONFORMAL_COMPACT_BOUNDARY_POLICY.changed_rate_timeout_s)
+    same_rate_boundary_timeout_max_s: 8.0               # seconds; ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); copied from the rehearsal set (NONFORMAL_COMPACT_BOUNDARY_POLICY.same_rate_timeout_s)
+    adb_verification_timeout_max_s: 10.0                # seconds; D-97 (was 8.0); ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); copied from the rehearsal set (NONFORMAL_COMPACT_BOUNDARY_POLICY.adb_verification_timeout_s)
+    screenshot_timeout_max_s: 15.0                      # seconds; ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); copied from the rehearsal set (NONFORMAL_COMPACT_BOUNDARY_POLICY.screenshot_timeout_s)
+    marker_timestamp_readiness_timeout_max_s: 4.0       # seconds; ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); copied from the rehearsal set (NONFORMAL_COMPACT_BOUNDARY_POLICY.marker_readiness_timeout_s)
+    post_restoration_settling_interval_min_s: 0.5       # seconds; ASSUMED -- NOT MEASURED. TODO: replace from the technical-validation session (hardware); copied from the rehearsal set (NONFORMAL_COMPACT_BOUNDARY_POLICY.post_restoration_minimum_s)
+    # Every value above is a same-method PLACEHOLDER, not a hardware measurement --
+    # `source: assumed` above says so, and Gate 6/Gate 3 refuse this block on hardware
+    # exactly as they refuse the rehearsal (`emulator`) set. Replaced wholesale, together
+    # with `source`/`record` above, once the human researcher authors real values from
+    # an attended technical-validation session (CLAUDE.md section 2 rule 2, section 5
+    # category 1) -- not invented by this PR.
+  # Rehearsal-only QC thresholds (human researcher's decision, GitHub issue
+  # #2, comment 5647448212, 2026-09-12: "rehearsal-only quality thresholds: yes").
+  # Every value below is derived from the emulator's OWN measured/documented
+  # synthetic-signal and timing characteristics (see the PR body for the full
+  # per-value derivation) -- never copied from, or standing in for, a real
+  # hardware measurement. eeg/routes_pre_run.py's Gate 3 (policy_check) accepts
+  # this set ONLY when both device sources (EEG and VR) are emulator; on any
+  # hardware source it refuses outright and the `thresholds` block above (still
+  # placeholder/unapproved) governs, unchanged. `record` is always null here --
+  # a rehearsal set is never `source: technical_validation`.
+  rehearsal:
+    source: emulator
+    record: {path: null, digest: null}
+    thresholds:
+      # Board-time sync-anchor fit (eeg/acquisition/board_time.py
+      # match_sync_pulses/fit_host_board_affine), measured from a realistic
+      # in-process synthetic sync-pulse sequence at the drill/master-baseline
+      # timescales this study actually uses (config design.
+      # drill_master_baseline_duration_s=6.0 / master_baseline_duration_s=60.0),
+      # with the emulator's own documented zero-drift/zero-jitter default
+      # board clock (eeg/testing/synthetic_source.py build_replay_spec's
+      # default clock_profile: drift_ppm=0.0, jitter_amplitude_us=0.0) and a
+      # small deterministic host round-trip jitter (1-6 ms) standing in for
+      # real in-process serial scheduling delay.
+      sync_anchors_min_count: 5    # count; measured 7 anchors over a 6 s drill-scale sequence, 15 over a 60 s baseline-scale sequence -- floor set below both with margin
+      anchor_temporal_span_min_s: 4.0            # seconds; measured 6.003 s at drill scale (the shortest span this study runs) -- floor set below it
+      effective_sd_rate_min_hz: 249.0             # hertz; emulator's documented exact 250.0 Hz sample rate (eeg/testing/synthetic_source.py NORMAL_SAMPLE_RATE_HZ) minus 1.0 Hz margin
+      effective_sd_rate_max_hz: 251.0             # hertz; same 250.0 Hz nominal, plus 1.0 Hz margin
+      absolute_drift_max_ppm: 2000.0           # ppm; measured worst-case apparent drift (host-jitter-induced, not real board drift -- the emulator's own clock is exactly nominal) was 592 ppm at drill scale and 21 ppm at baseline scale; set >3x the measured worst case
+      residual_rms_max_s: 0.010                  # seconds; measured 0.00096 s (drill scale) / 0.00117 s (baseline scale); set ~9x the measured worst case
+      median_absolute_residual_max_s: 0.005      # seconds; measured 0.00082-0.00085 s; set ~6x the measured worst case
+      p95_absolute_residual_max_s: 0.008          # seconds; measured 0.0013-0.0021 s; set ~4-6x the measured worst case
+      absolute_residual_max_s: 0.010              # seconds; measured max-abs residual 0.0013-0.0021 s in these runs; set to match the residual-RMS ceiling above
+      # Compact-boundary timeouts: read directly off
+      # eeg/acquisition/compact_boundary.py's own
+      # NONFORMAL_COMPACT_BOUNDARY_POLICY -- the exact boundary
+      # policy already used for technical-validation/emulator-eligible
+      # rehearsal drills, not invented for this PR.
+      changed_rate_boundary_timeout_max_s: 15.0           # seconds; NONFORMAL_COMPACT_BOUNDARY_POLICY.changed_rate_timeout_s
+      same_rate_boundary_timeout_max_s: 8.0               # seconds; NONFORMAL_COMPACT_BOUNDARY_POLICY.same_rate_timeout_s
+      adb_verification_timeout_max_s: 10.0                # seconds; D-97 (was 8.0); NONFORMAL_COMPACT_BOUNDARY_POLICY.adb_verification_timeout_s
+      screenshot_timeout_max_s: 15.0                       # seconds; NONFORMAL_COMPACT_BOUNDARY_POLICY.screenshot_timeout_s
+      marker_timestamp_readiness_timeout_max_s: 4.0        # seconds; NONFORMAL_COMPACT_BOUNDARY_POLICY.marker_readiness_timeout_s
+      post_restoration_settling_interval_min_s: 0.5  # seconds; NONFORMAL_COMPACT_BOUNDARY_POLICY.post_restoration_minimum_s (the technical-validation-only floor CompactBoundaryPolicy itself permits below the 2.0 s production default)
+
+# --- frozen fields (Decision B resolved: Option 1 — the human researcher's decision, GitHub
+# issue #2, round 8 mid-round note, 2026-09-12: "frozen design constants ... move into the YAML
+# marked frozen: true, displayed but not editable in the settings screen, with a tested lock") ---
+# A field marked frozen: true is shown in the settings screen but its edit path is refused at
+# both the front-end (no input control rendered) and the API layer (write refused regardless of
+# what the client sends) — see the design doc's section (e). Two frozen groups exist, both
+# already hard-coded elsewhere in the codebase and NOT invented by this design:
+
+phantom_contact_policy_frozen:
+  # eeg/phantom_impedance_policy.py:171-177 enforces these five as hard constants today;
+  # migrating them here does not relax that enforcement. Key names below are copied VERBATIM
+  # from that file's `expected` dict (`policy_limit()` looks them up by these exact strings) —
+  # do not rename on migration, even to add a unit suffix; units are noted in the comment, not
+  # the key, so the loader needs no translation layer.
+  preflight_absolute_max: {value: 500.0, frozen: true}    # kOhm
+  postflight_absolute_max: {value: 500.0, frozen: true}   # kOhm
+  within_scan_max_to_median_ratio: {value: 3.0, frozen: true}
+  postflight_to_preflight_max_ratio: {value: 2.0, frozen: true}
+  measurement_frequency: {value: 31.5, frozen: true}      # Hz
+
+design:
+  # eeg/contracts/scientific_design.py / run_timing.py — Decision B resolved, Option 1. Written
+  # here at stage 1, frozen, displayed-not-editable in the settings screen (stage 3).
+  refresh_rates_hz: {value: [72, 80, 90, 120], frozen: true}
+  formal_run_count: {value: 24, frozen: true}
+  epochs_per_run: {value: 96, frozen: true}
+  master_baseline_duration_s: {value: 60.0, frozen: true}
+  condition_duration_s: {value: 10.0, frozen: true}
+  transition_duration_s: {value: 2.0, frozen: true}
+  # Drill-timing durations (RunTimingDesign) — named exactly as that class's own fields, not
+  # renamed. drill_master_baseline_duration_s is derived (master_baseline_duration_s *
+  # drill_condition_scale) and validated as such by RunTimingDesign.validate() — this file does
+  # not relax that cross-field invariant.
+  drill_condition_duration_s: {value: 1.0, frozen: true}
+  drill_transition_duration_s: {value: 0.5, frozen: true}
+  drill_master_baseline_duration_s: {value: 6.0, frozen: true}
+
+approvals:
+  impedance_measurement_method:
+    approved: yes
+    by: "Default settings for release 1.0.0"
+    date: "2026-11-24"
+    # Re-pinned for T-246 (PR #583): the human researcher's "YES to both", issue #2 comment 6736245341.
+    # Approval source: the human researcher's decision, GitHub issue #2, comment id 5647448212,
+    # 2026-09-12 (a RECORDED RAIL DECISION, not a repository fact). The repository's own record
+    # below still reads status: "candidate" / unapproved on this branch at PR time; this line is
+    # written at migration stage 1 on the strength of the cited decision, and the underlying
+    # repo record is updated to match separately, not by this file.
+    record_ref: "experiment_manifests/experiment1_impedance_measurement_method.v1.json"  # provenance pointer, not a second source of truth
+    # G1 fix-forward on PR #149 (`eeg-review` comment 5648816378): the record's own `digest`
+    # field, pinned here at the moment this approval line was authored -- NOT re-derived from
+    # the live record on every read. eeg.investigator_validation._config_backed_approval compares
+    # this pinned value against the live record's digest on every call, so an edit to the record
+    # after this approval is written is caught the same way the legacy stored-approval path
+    # already caught it (candidate_digest set once at approval time, compared to the live
+    # candidate every time after). Recompute and update this value only when a fresh approval of
+    # a (possibly changed) record is actually being authored -- never to silently paper over drift.
+    record_digest: "sha256:c9aca15701472534f427bb61a8e251806c3edaecd20d7e8e3cdb752fac470ffe"
+  phantom_contact_policy:
+    approved: yes
+    by: "Default settings for release 1.0.0"
+    date: "2026-09-05T00:00:00+00:00"  # from the existing merged record's investigator_approval.approved_at
+    record_ref: "experiment_manifests/experiment1_phantom_contact_impedance.v1.json"
+    # Pinned at approval-authoring time -- see the sibling comment above.
+    record_digest: "sha256:0903468577b3c37b424ff66cbd62861185fe5c7da4f5f002a4442a50b9290638"
+  operational_qc_thresholds:
+    approved: no
+    by: null
+    date: null
+
+subject:
+  kind: phantom          # fixed; the only legal value for this study — never "human"
+
+# D-31 ("the emulator mirrors the rig", round-24 PM brief, GitHub issue #2
+# comment 5689348213) -- emulator-only source/board fidelity parameters and
+# the emulator model version, previously hardcoded in emulators/openbci.py.
+# Never used on a hardware session. Covered by the same whole-document
+# canonical fingerprint (eeg.study_config.fingerprint()) as every other
+# section above -- any edit here changes the fingerprint an Arm freezes.
+# F12 (round-24 fix-forward #2, eeg-review Opus): this is a DELIBERATE
+# operational constraint, not an oversight -- because `emulator` is a
+# required top-level key, an Arm's frozen `config_fingerprint` now moves
+# whenever only an emulator/testing parameter is tuned, exactly as it would
+# for a scientific-design edit. This is accepted as intended behaviour
+# (a fingerprint is meant to catch "anything about this configuration
+# changed", not only scientific fields), not something a future change
+# should try to work around by carving the emulator block out of the
+# fingerprinted document.
+emulator:
+  model_version: experiment1_emulator_stages_v1
+  sample_rates_hz:
+    # Cyton+Daisy's real ADS1299 ADC rate (source/board stage), and the
+    # BrainFlow-delivered live/wireless rate after the firmware's Daisy
+    # adjacent-sample pairing halves it -- see
+    # docs/CYTON_SD_PRODUCTION_CONTRACT_VALIDATION.md and this PR's body.
+    authoritative_hz: 250.0
+    wireless_hz: 125.0
+  mains:
+    # H1/H2/H3 source amplitudes, unchanged from the prior
+    # EMULATOR_MAINS_SOURCE_AMPLITUDES_UV code constant.
+    harmonic_amplitudes_uv: [30.0, 6.0, 2.4]
+    drift:
+      # Slow mains-frequency drift (human researcher's observed 25 Hz
+      # doublet split on real hardware). Default +-0.1 Hz sine wander.
+      # Disabled by default here so every existing bit-exact-static-mains
+      # emulator test (tests/test_aliasing_protocols.py) is unaffected by
+      # this section merely existing; a rehearsal/fidelity session enables
+      # it explicitly (a config-only change, no code change) once ready --
+      # see this PR's body for the three tests that pinned pre-drift exact
+      # output and would need updating first if this default flips to true.
+      enabled: false
+      amplitude_hz: 0.1
+      period_s: 60.0
+  refresh:
+    # H1/H2/H3 source amplitudes, unchanged from the prior
+    # EXPERIMENT1_REFRESH_SOURCE_AMPLITUDES_UV code constant.
+    harmonic_amplitudes_uv: [30.0, 10.0, 2500.0]
+    transition:
+      # Settle window for a refresh-rate change (0.46-0.80 s). PROVISIONAL:
+      # this range is carried forward from an earlier draft of this file
+      # that attributed it to "Hardware Session 1's warm values" -- neither
+      # that attribution nor a primary record for these two numbers could
+      # be traced during round-24 fix-forward #2 review (eeg-review, Opus,
+      # finding F7); the figures are not changed here (a scientific-
+      # parameter value is the human researcher's decision, CLAUDE.md §5),
+      # only the provenance claim, so this comment does not overclaim a
+      # source it cannot back up. Linear ramp of instantaneous frequency
+      # across the window (see this PR's body for why linear was chosen).
+      min_settle_s: 0.46
+      max_settle_s: 0.80
+      model: linear

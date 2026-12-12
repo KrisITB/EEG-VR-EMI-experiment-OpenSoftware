@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1_phantom_contact_impedance.v1.schema.json",
+  "title": "Experiment 1 watermelon-phantom contact-impedance policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "policy_id", "schema_version", "status", "input_type", "phantom_material",
+    "electrode_montage", "active_input_side", "channel_position_map", "units",
+    "required_channel_count", "preflight_absolute_max", "postflight_absolute_max",
+    "within_scan_max_to_median_ratio", "postflight_to_preflight_max_ratio",
+    "rail_and_saturation_rule", "measurement_method", "measurement_frequency",
+    "source_device", "source_firmware", "investigator_approval",
+    "effective_timestamp", "methodology_reference", "digest"
+  ],
+  "properties": {
+    "policy_id": {"const": "experiment1.phantom_contact_impedance.v1"},
+    "schema_version": {
+      "enum": [
+        "experiment1_phantom_contact_impedance_policy.v1",
+        "experiment1_test_only_phantom_contact_impedance_policy.v1"
+      ]
+    },
+    "status": {"enum": ["candidate", "approved", "superseded", "rejected"]},
+    "input_type": {"const": "watermelon_phantom"},
+    "phantom_material": {"const": "watermelon"},
+    "electrode_montage": {"type": "string", "minLength": 1},
+    "active_input_side": {"enum": ["N", "P"]},
+    "channel_position_map": {
+      "type": "object",
+      "minProperties": 16,
+      "maxProperties": 16,
+      "additionalProperties": false,
+      "required": ["CH01", "CH02", "CH03", "CH04", "CH05", "CH06", "CH07", "CH08", "CH09", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16"],
+      "properties": {
+        "CH01": {"const": "Fp1"}, "CH02": {"const": "Fp2"},
+        "CH03": {"const": "F7"}, "CH04": {"const": "F3"},
+        "CH05": {"const": "Fz"}, "CH06": {"const": "F4"},
+        "CH07": {"const": "F8"}, "CH08": {"const": "T3"},
+        "CH09": {"const": "C3"}, "CH10": {"const": "Cz"},
+        "CH11": {"const": "C4"}, "CH12": {"const": "T4"},
+        "CH13": {"const": "P3"}, "CH14": {"const": "P4"},
+        "CH15": {"const": "O1"}, "CH16": {"const": "O2"}
+      }
+    },
+    "units": {"enum": ["kOhm", "kΩ", "kΩ"]},
+    "required_channel_count": {"const": 16},
+    "preflight_absolute_max": {"const": 500.0},
+    "postflight_absolute_max": {"const": 500.0},
+    "within_scan_max_to_median_ratio": {"const": 3.0},
+    "postflight_to_preflight_max_ratio": {"const": 2.0},
+    "rail_and_saturation_rule": {"const": "fail_if_any_railing_or_saturation"},
+    "measurement_method": {"type": "string", "minLength": 1},
+    "measurement_frequency": {"const": 31.5},
+    "source_device": {"type": "string", "minLength": 1},
+    "source_firmware": {"type": "string", "minLength": 1},
+    "investigator_approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approved", "approved_by", "approved_at"],
+      "properties": {
+        "approved": {"type": "boolean"},
+        "approved_by": {"type": ["string", "null"]},
+        "approved_at": {"type": ["string", "null"], "format": "date-time"}
+      }
+    },
+    "effective_timestamp": {"type": ["string", "null"], "format": "date-time"},
+    "methodology_reference": {"type": "string", "minLength": 1},
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "test_only": {"type": "boolean"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"schema_version": {"const": "experiment1_test_only_phantom_contact_impedance_policy.v1"}}},
+      "then": {"required": ["test_only"], "properties": {"test_only": {"const": true}}},
+      "else": {"not": {"required": ["test_only"]}}
+    }
+  ]
+}

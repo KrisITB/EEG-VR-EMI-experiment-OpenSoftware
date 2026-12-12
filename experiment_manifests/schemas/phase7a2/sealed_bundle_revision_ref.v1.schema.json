@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1.phase7a2.sealed_bundle_revision_ref.v1",
+  "title": "Exact Phase 7A1 sealed bundle revision reference",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["run_id", "bundle_revision_id", "bundle_seal_id", "bundle_seal_digest", "bundle_catalog_entry_id"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "bundle_revision_id": {"type": "string", "minLength": 1},
+    "bundle_seal_id": {"type": "string", "minLength": 1},
+    "bundle_seal_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "bundle_catalog_entry_id": {"type": "string", "minLength": 1}
+  }
+}

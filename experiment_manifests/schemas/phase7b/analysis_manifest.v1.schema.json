@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1.phase7b.analysis_manifest.v1",
+  "title": "Sealed Phase 7B experiment-analysis manifest",
+  "type": "object",
+  "required": [
+    "schema_version", "publication_id", "analysis_id", "experiment_analysis_identity",
+    "scientific_purpose", "dataset_scope", "analysis_policy_id",
+    "source_experiment_extraction", "ordered_run_features", "result_states", "completeness",
+    "diagnostic_results"
+  ],
+  "properties": {
+    "schema_version": {"const": "analysis_manifest.v1"},
+    "publication_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "analysis_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "analysis_policy_id": {"const": "phase7b_diagnostic_analysis.v1"},
+    "experiment_analysis_identity": {"type": "object"},
+    "ordered_run_features": {"type": "array"},
+    "result_states": {"$ref": "result_states.v1.schema.json"},
+    "completeness": {"type": "object"},
+    "diagnostic_results": {"type": "object"}
+  }
+}

@@ -1,0 +1,163 @@
+# Python runtime artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+pytest_tmp/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+playwright-report/
+test-results/
+blob-report/
+.nyc_output/
+.artifacts/
+coordination/knowledge/_generated/
+
+# Persistent investigator review artifacts; non-authoritative and never inputs.
+local_review/
+
+# Removed from main-testing (round-17 PM item 4, human researcher decision): 2,597,607 lines / 841
+# generated review artefacts, not source, not needed to run or reproduce. History preserved on
+# branch archive/private-review-examples @ d1730c1ee719c4fbf554ebb44ea64ca9367375bd. Ignored here so
+# it cannot return by accident.
+private_review_examples/
+
+# Local environments and caches
+.venv/
+venv/
+env/
+node_modules/
+.playwright-browsers/
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+*.swp
+*.swo
+.tmp_pytest/
+.tmp*/
+.t/
+.w/
+# Historical local pytest --basetemp roots; generated/runtime-only.
+.r1/
+.r3/
+.rb/
+.v1/
+.v2/
+.v3/
+.vf/
+_t3/
+b3/
+.releases/
+.matplotlib-cache/
+.pytensor-cache/
+*.pytensor-cache/
+
+# Workspace temp output; keep the refactor blueprint trackable.
+tmp/*
+!tmp/refactor_blueprint/
+!tmp/refactor_blueprint/**
+tmp/refactor_blueprint/**/__pycache__/
+tmp/refactor_blueprint/**/*.py[cod]
+
+# Runtime EEG/VR data and generated outputs
+/data/
+/runtime/
+/temp/
+.eeg-live/
+OBCI_*.TXT
+OBCI_*.BIN
+*.xdf
+*.bdf
+*.fif
+*.edf
+*.set
+*.vhdr
+*.vmrk
+*.eeg
+
+# Generated local snapshots, reports, and captures
+/audit_output/
+/check_output/
+/reports/
+/results/
+/outputs/
+/captures/
+/screenshots/
+tests/e2e/__screenshots__/
+
+# Generated bundles and logs
+codebase_bundle.md
+/logs/
+*.log
+*.log.*
+*.out
+*.err
+*.tmp
+
+# Exception: hardware-session capture evidence (BrainFlow native logs etc.) must not be
+# swept up by any of the five blanket rules just above (*.log, *.log.*, *.out, *.err, *.tmp) —
+# the negation sits after all five, so it un-ignores all five under captures/, not only *.log.
+# Hardware Session 2 nearly lost SIGNATURES.md's captured logs this way and needed a one-off
+# force-add (CLAUDE.md §2 rule 6, v0.8 item 50). The credential patterns further below still
+# win over this exception (e.g. a stray *.key under captures/ stays ignored).
+!docs/coordination/hardware_session_*/captures/
+!docs/coordination/hardware_session_*/captures/**
+
+# Local machine configuration and credentials
+*.local
+local_config.*
+config.local.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+*.ppk
+credentials.json
+client_secret*.json
+service-account*.json
+service_account*.json
+.ssh/
+.netrc
+.npmrc
+.pypirc
+*.sqlite
+*.sqlite3
+*.db
+
+# User-owned local research record; never publish.
+preregistration_experiment1_revision_log.md
+
+# Local one-off dev/refactor scripts; not part of the runtime or tests.
+scratch/
+
+# CLAUDE.md §2 rule 9 scratch location (item 40/46) — distinct from scratch/ above.
+.scratch/
+
+# OS/editor noise
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+desktop.ini
+.venv-cov/
+preregistration_experiment1_revision_log.md
+
+# Main test mode (pm160): the separate test-mode folder (copies of data/ and .w/). Never committed;
+# removed only by tools/data_cleanup/cleanup_main_test_root.sh.
+/main_test_root/
+
+# Stamped test-mode report copies kept by cleanup_main_test_root.sh (pm161); never committed.
+/main_test_report/

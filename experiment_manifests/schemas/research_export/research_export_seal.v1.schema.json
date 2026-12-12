@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "research_export_seal.v1",
+  "type": "object",
+  "required": ["schema_version", "export_id", "export_seal_id", "export_seal_digest", "artifact_inventory_digest", "seal_status"],
+  "properties": {
+    "schema_version": {"const": "research_export_seal.v1"},
+    "export_id": {"pattern": "^sha256:[0-9a-f]{64}$"},
+    "export_seal_digest": {"pattern": "^sha256:[0-9a-f]{64}$"},
+    "seal_status": {"const": "sealed_complete"}
+  },
+  "additionalProperties": true
+}

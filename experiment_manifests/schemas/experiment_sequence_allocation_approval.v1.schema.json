@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/experiment_sequence_allocation_approval.v1.schema.json",
+  "title": "Detached Experiment 1 sequence-allocation approval record",
+  "type": "object",
+  "required": ["schema_version", "approval_id", "experiment_id", "allocation_id", "allocation_semantic_digest", "allocation_byte_sha256", "allocation_canonical_json_sha256", "approval_status", "approved_scope", "approved_by", "approved_at", "approval_method", "notes", "supersedes_approval_id", "supersedes_approval_record_digest", "approval_record_digest"],
+  "properties": {
+    "schema_version": {"const": "experiment1.sequence_allocation_approval.v1"},
+    "approval_id": {"type": "string", "minLength": 1}, "experiment_id": {"const": "experiment1.v1"},
+    "allocation_id": {"const": "experiment1.sequence_allocation.v1"},
+    "allocation_semantic_digest": {"$ref": "#/$defs/sha256"},
+    "allocation_byte_sha256": {"$ref": "#/$defs/sha256"},
+    "allocation_canonical_json_sha256": {"$ref": "#/$defs/sha256"},
+    "approval_status": {"enum": ["pending", "approved", "rejected", "superseded"]},
+    "approved_scope": {"type": ["string", "null"]}, "approved_by": {"type": ["string", "null"]},
+    "approved_at": {"type": ["string", "null"]}, "approval_method": {"type": ["string", "null"]},
+    "notes": {"type": ["string", "null"]}, "supersedes_approval_id": {"type": ["string", "null"]},
+    "supersedes_approval_record_digest": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "approval_record_digest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}},
+  "additionalProperties": false
+}

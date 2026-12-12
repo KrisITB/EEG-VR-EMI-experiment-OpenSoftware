@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "methodology_authority.v1.schema.json",
+  "title": "Experiment 1 methodology authority",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "experiment_id",
+    "canonical_methodology_file",
+    "methodology_version",
+    "semantic_digest",
+    "repository_commit",
+    "status",
+    "supersedes",
+    "state_policy_id",
+    "purpose_policy_id",
+    "firewall_policy_id",
+    "frozen_scientific_policy_ids"
+  ],
+  "properties": {
+    "schema_version": {"const": "methodology_authority.v1"},
+    "experiment_id": {"const": "experiment1.v1"},
+    "canonical_methodology_file": {
+      "const": "preregistration_experiment1_checkpoint_v1_0.md"
+    },
+    "methodology_version": {"const": "1.0"},
+    "semantic_digest": {"type": ["string", "null"]},
+    "semantic_digest_status": {"type": "string"},
+    "repository_commit": {"pattern": "^[0-9a-f]{40}$"},
+    "status": {"const": "active_pre_freeze"},
+    "supersedes": {"const": "preregistration_experiment1_checkpoint_v0_10.md"},
+    "state_policy_id": {"const": "experiment1_study_state.v1"},
+    "purpose_policy_id": {"const": "experiment1_acquisition_purposes.v2"},
+    "firewall_policy_id": {"const": "experiment1_permanent_technical_validation_firewall.v1"},
+    "frozen_scientific_policy_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string"}
+    }
+  }
+}

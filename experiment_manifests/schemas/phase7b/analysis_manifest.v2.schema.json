@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment1.phase7b.analysis_manifest.v2",
+  "title": "Sealed Experiment 1 Checkpoint 3 scientific-analysis manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "publication_id",
+    "analysis_id",
+    "experiment_scientific_analysis_identity",
+    "scientific_purpose",
+    "dataset_scope",
+    "analysis_policy_id",
+    "source_experiment_extraction",
+    "ordered_run_features",
+    "result_states",
+    "component_registry_digest",
+    "eligible_components_by_harmonic",
+    "multiplicity",
+    "map_summaries",
+    "permutation_schedule",
+    "report_status"
+  ],
+  "properties": {
+    "schema_version": {"const": "analysis_manifest.v2"},
+    "publication_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "analysis_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "analysis_policy_id": {
+      "const": "experiment1_exploratory_analysis.v1"
+    },
+    "scientific_purpose": {
+      "enum": ["PIPELINE_TEST", "MAIN_EXPERIMENT"]
+    },
+    "dataset_scope": {"const": "complete_24_run_set"},
+    "experiment_scientific_analysis_identity": {"type": "object"},
+    "ordered_run_features": {
+      "type": "array",
+      "minItems": 24,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "required": [
+          "run_feature_id",
+          "run_feature_seal_id",
+          "run_feature_seal_digest",
+          "run_feature_schema"
+        ],
+        "properties": {
+          "run_feature_schema": {"const": "run_feature_manifest.v2"}
+        }
+      }
+    },
+    "result_states": {
+      "$ref": "result_states.v2.schema.json"
+    },
+    "report_status": {"const": "checkpoint4_not_implemented"}
+  }
+}

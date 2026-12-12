@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/foundation_contracts.v1.schema.json",
+  "title": "Experiment 1 Foundation contract definitions",
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "observation_status": {"enum": ["verified", "automatically_observed", "operator_declared", "derived", "expected_from_frozen_manifest", "unavailable", "conflicting", "not_applicable"]},
+    "comparison_status": {"enum": ["matching", "missing", "mixed", "conflicting", "unexpected", "not_checked"]},
+    "provenance_observation": {
+      "type": "object",
+      "required": ["schema_version", "value", "status", "source", "observed_at", "evidence_ref", "reason"],
+      "properties": {
+        "schema_version": {"const": "provenance_observation.v1"},
+        "value": {}, "status": {"$ref": "#/$defs/observation_status"},
+        "source": {"type": "string", "minLength": 1},
+        "observed_at": {"type": ["string", "null"]},
+        "evidence_ref": {"type": ["string", "null"]},
+        "reason": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "provenance_comparison": {
+      "type": "object",
+      "required": ["schema_version", "status", "expected_observation_ref", "actual_observation_ref", "reason"],
+      "properties": {
+        "schema_version": {"const": "provenance_comparison.v1"},
+        "status": {"$ref": "#/$defs/comparison_status"},
+        "expected_observation_ref": {"type": ["string", "null"]},
+        "actual_observation_ref": {"type": ["string", "null"]},
+        "reason": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "acquisition_purpose": {"enum": ["PIPELINE_TEST", "TECHNICAL_VALIDATION", "MAIN_EXPERIMENT", "TECHNICAL_PILOT", "FORMAL"]},
+    "purpose_policy": {
+      "type": "object",
+      "required": ["schema_version", "purpose", "confirmatory_eligible", "formal_readiness", "evidence_requirement_profile", "report_marking_directive"],
+      "properties": {
+        "schema_version": {"const": "acquisition_purpose_policy.v1"},
+        "purpose": {"$ref": "#/$defs/acquisition_purpose"},
+        "confirmatory_eligible": {"type": "boolean"},
+        "formal_readiness": {"type": "boolean"},
+        "evidence_requirement_profile": {"type": "string", "minLength": 1},
+        "report_marking_directive": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "stage_error": {
+      "type": "object",
+      "required": ["schema_version", "stage", "code", "status", "message", "diagnostics_ref", "partial_allocation_persisted", "details"],
+      "properties": {
+        "schema_version": {"const": "stage_error.v1"}, "stage": {"type": "string"},
+        "code": {"type": "string"}, "status": {"const": "failed"}, "message": {"type": "string"},
+        "diagnostics_ref": {"type": ["string", "null"]},
+        "partial_allocation_persisted": {"type": ["boolean", "null"]}, "details": {"type": "object"}
+      },
+      "additionalProperties": false
+    },
+    "run_identity": {
+      "type": "object",
+      "required": ["schema_version", "experiment_id", "reversal_pair_id", "run_slot_id", "run_number", "run_attempt_number", "run_id", "reversal_role", "reversal_source_run_slot_id"],
+      "properties": {
+        "schema_version": {"const": "experiment1_identity.v1"}, "experiment_id": {"const": "experiment1.v1"},
+        "reversal_pair_id": {"type": "string"}, "run_slot_id": {"type": "string"},
+        "run_number": {"type": "integer", "minimum": 1, "maximum": 24},
+        "run_attempt_number": {"type": "integer", "minimum": 1}, "run_id": {"type": "string"},
+        "reversal_role": {"enum": ["odd_primary", "even_session_reversal"]},
+        "reversal_source_run_slot_id": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "epoch_identity": {
+      "type": "object",
+      "required": ["schema_version", "run_id", "reversal_pair_id", "permutation_index", "permutation_pair_index", "position_in_permutation", "sequence_index", "epoch_id", "condition_id", "condition_event_id", "refresh_revision"],
+      "properties": {
+        "schema_version": {"const": "experiment1_identity.v1"}, "run_id": {"type": "string"},
+        "reversal_pair_id": {"type": "string"}, "permutation_index": {"type": "integer", "minimum": 1, "maximum": 24},
+        "permutation_pair_index": {"type": "integer", "minimum": 1, "maximum": 12},
+        "position_in_permutation": {"type": "integer", "minimum": 1, "maximum": 4},
+        "sequence_index": {"type": "integer", "minimum": 0, "maximum": 95},
+        "epoch_id": {"type": "string"}, "condition_id": {"type": "string"},
+        "condition_event_id": {"type": "string"}, "refresh_revision": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "retained_timing": {
+      "type": "object",
+      "required": ["schema_version", "retained_start_host_time", "retained_end_host_time", "retained_midpoint_host_time", "time_reference_host_time", "time_clock_domain", "time_status"],
+      "properties": {
+        "schema_version": {"const": "retained_timing.v1"},
+        "retained_start_host_time": {"type": "number"}, "retained_end_host_time": {"type": "number"},
+        "retained_midpoint_host_time": {"type": "number"}, "time_reference_host_time": {"type": "number"},
+        "time_clock_domain": {"type": "string"}, "time_status": {"enum": ["observed", "unavailable", "conflicting"]}
+      },
+      "additionalProperties": false
+    },
+    "retained_boundary_alignment": {
+      "type": "object",
+      "required": ["semantic_event_id", "semantic_observation_identity", "host_start_event_identity", "host_end_event_identity", "host_clock_domain", "mapped_sd_start_float", "mapped_sd_end_float", "selected_sd_start_index", "selected_sd_end_index_exclusive", "rounding_policy", "alignment_schema_version", "mapping_fingerprint", "fit_status", "fit_eligibility", "residual_diagnostics", "sensitivity_mapping_reference", "retained_interval_convention", "semantic_role"],
+      "properties": {
+        "semantic_event_id": {"type": "string"}, "semantic_observation_identity": {"type": "string"},
+        "host_start_event_identity": {"type": "string"}, "host_end_event_identity": {"type": "string"},
+        "host_clock_domain": {"type": "string"}, "mapped_sd_start_float": {"type": ["number", "null"]},
+        "mapped_sd_end_float": {"type": ["number", "null"]}, "selected_sd_start_index": {"type": ["integer", "null"]},
+        "selected_sd_end_index_exclusive": {"type": ["integer", "null"]},
+        "rounding_policy": {"const": "ceil_start_ceil_end_exclusive"}, "alignment_schema_version": {"type": "string"},
+        "mapping_fingerprint": {"type": ["string", "null"]}, "fit_status": {"type": "string"},
+        "fit_eligibility": {"type": "string"}, "residual_diagnostics": {"type": "object"},
+        "sensitivity_mapping_reference": {"type": ["string", "null"]},
+        "retained_interval_convention": {"const": "[CONDITION_START,CONDITION_END)"},
+        "semantic_role": {"const": "CONDITION_ONSET_identifies_upcoming_epoch"}
+      }, "additionalProperties": false
+    },
+    "artifact_identity": {
+      "type": "object",
+      "required": ["artifact_id", "artifact_type", "schema_version", "relative_path", "byte_size", "byte_sha256", "canonical_json_sha256"],
+      "properties": {
+        "artifact_id": {"type": "string"}, "artifact_type": {"type": "string"}, "schema_version": {"type": "string"},
+        "relative_path": {"type": "string"}, "byte_size": {"type": "integer", "minimum": 0},
+        "byte_sha256": {"$ref": "#/$defs/sha256"}, "canonical_json_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]}
+      }, "additionalProperties": false
+    },
+    "artifact_inventory": {
+      "type": "object",
+      "required": ["schema_version", "inventory_id", "experiment_id", "run_id", "artifacts"],
+      "properties": {
+        "schema_version": {"const": "artifact_inventory.v1"}, "inventory_id": {"type": "string"},
+        "experiment_id": {"type": "string"}, "run_id": {"type": ["string", "null"]},
+        "artifacts": {"type": "array", "items": {"$ref": "#/$defs/artifact_identity"}}
+      }, "additionalProperties": false
+    },
+    "purpose_bypass_record": {
+      "type": "object",
+      "required": ["schema_version", "purpose", "gate_id", "bypassed", "reason", "authorized_by", "recorded_at", "scientific_validity"],
+      "properties": {
+        "schema_version": {"const": "purpose_bypass_record.v1"}, "purpose": {"$ref": "#/$defs/acquisition_purpose"},
+        "gate_id": {"type": "string"}, "bypassed": {"type": "boolean"}, "reason": {"type": "string"},
+        "authorized_by": {"type": ["string", "null"]}, "recorded_at": {"type": "string"},
+        "scientific_validity": {"type": "boolean"}
+      }, "additionalProperties": false
+    },
+    "report_marking_directive": {
+      "type": "object",
+      "required": ["schema_version", "directive_id", "mandatory", "label"],
+      "properties": {"schema_version": {"const": "report_marking_directive.v1"}, "directive_id": {"type": "string"}, "mandatory": {"type": "boolean"}, "label": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "purpose_evidence_requirement_profile": {
+      "type": "object",
+      "required": ["purpose", "required_evidence", "bypass_allowed"],
+      "properties": {"purpose": {"$ref": "#/$defs/acquisition_purpose"}, "required_evidence": {"type": "array", "items": {"type": "string"}}, "bypass_allowed": {"type": "boolean"}, "confirmatory_eligible": {"type": "boolean"}, "formal_readiness": {"type": "boolean"}},
+      "additionalProperties": false
+    }
+  }
+}

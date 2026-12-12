@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "research_export_request.v1",
+  "type": "object",
+  "required": ["schema_version", "evidence_class", "profile", "sources", "formats"],
+  "properties": {
+    "schema_version": {"const": "research_export_request.v1"},
+    "evidence_class": {"enum": ["MAIN_EXPERIMENT", "PIPELINE_TEST_SYNTHETIC", "TECHNICAL_VALIDATION_QC"]},
+    "profile": {"enum": ["experiment1_export_analysis_ready.v1", "experiment1_export_full_reproduction.v1", "experiment1_export_synthetic_validation.v1", "experiment1_export_technical_validation_qc.v1"]},
+    "sources": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "formats": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}

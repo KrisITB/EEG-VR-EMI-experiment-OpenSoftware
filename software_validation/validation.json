@@ -1,0 +1,115 @@
+{
+  "schema_version": "experiment1_software_validation.v1",
+  "validation_id": "validation_20260809_001",
+  "tested_commit": "306e6e1b21e46a84d7dfde460ef4713fb292b5c7",
+  "date": "2026-08-09",
+  "environment": {
+    "platform": "Windows 10 AMD64",
+    "python": "3.13.7",
+    "node": "25.2.1",
+    "npm": "11.6.3",
+    "git": "2.52.0.windows.1",
+    "browser": "Playwright Chromium",
+    "hardware_execution": "not performed"
+  },
+  "test_groups": [
+    {
+      "group": "focused_python_provenance_visualization_reporting",
+      "status": "pass",
+      "passed": 198,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "group": "tier_1",
+      "status": "pass",
+      "passed": 160,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "group": "tier_2",
+      "status": "pass",
+      "passed": 1323,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "group": "tier_3",
+      "status": "pass",
+      "passed": 1341,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "group": "focused_export_fixture_regression",
+      "status": "pass",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "group": "frontend_unit",
+      "status": "pass",
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "group": "frontend_scaling",
+      "status": "pass",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "group": "tracked_javascript_syntax",
+      "status": "pass",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "group": "focused_chromium",
+      "status": "pass",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "group": "complete_isolated_chromium",
+      "status": "pass",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "changed_path_assessment": {
+    "status": "reviewed",
+    "scope": [
+      "ordinary research provenance and export",
+      "analysis-owned publication visualization data",
+      "render-only reporting",
+      "software validation and readiness",
+      "API and frontend terminology",
+      "tests and documentation"
+    ],
+    "scientific_path": "frozen analysis calculations retained; reporting consumes saved results and analysis-owned figure data",
+    "historical_compatibility": "read-only historical sealed publication readers retained",
+    "hardware_impact": "revalidation_required"
+  },
+  "known_limitations": [
+    "Real Cyton, Daisy, SD-card, Quest, timing, marker, and phantom hardware validation was not run for this final software.",
+    "Tier 4 exact milestone campaign was not run in this software-only pass.",
+    "Technical-validation approval is not granted by this record.",
+    "Impedance-method and phantom-policy values remain investigator-owned candidates requiring review and approval.",
+    "Publication figures are descriptive renderings of saved analysis outputs and do not add inferential claims.",
+    "Independent GLM review remains pending."
+  ],
+  "hardware_status": "hardware_revalidation_required",
+  "impedance_method_status": "investigator_review_required",
+  "phantom_policy_status": "investigator_review_required",
+  "main_status": "blocked",
+  "analysis_lock_status": "locked_unless_current_study_phase_independently_allows_analysis",
+  "reviewer": "Codex final software validation; independent GLM review pending"
+}

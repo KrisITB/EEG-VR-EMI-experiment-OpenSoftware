@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "research_export_release_metadata.v1",
+  "type": "object",
+  "required": ["schema_version", "status", "authors", "license"],
+  "properties": {
+    "schema_version": {"const": "research_export_release_metadata.v1"},
+    "status": {"enum": ["investigator_required", "complete"]},
+    "authors": {"type": "array"},
+    "license": {"type": "string"}
+  },
+  "additionalProperties": true
+}

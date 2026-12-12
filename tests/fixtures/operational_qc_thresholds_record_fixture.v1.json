@@ -1,0 +1,53 @@
+{
+  "schema": "operational_qc_thresholds_record.v1",
+  "source": "technical_validation",
+  "status": "complete",
+  "device_identity": {
+    "board_identity": "TEST FIXTURE - NOT REAL HARDWARE",
+    "quest_serial": "TEST FIXTURE - NOT REAL HARDWARE",
+    "firmware_version": "TEST FIXTURE - NOT REAL HARDWARE",
+    "commit_sha": "f6af99a0e5233a8c265f38a7d5223e0d78387001",
+    "runtime_fingerprint": "fp-test-fixture-1",
+    "sample_rate_hz": 250.0,
+    "channel_count": 16
+  },
+  "sample": {
+    "path": "tests/fixtures/operational_qc_thresholds_sample_fixture.v1.json",
+    "digest": "sha256:1b970d10432b65b9ae995da4047bc99a770d57267b1c27c2d17d6be5e1c15199"
+  },
+  "thresholds": {
+    "sync_anchors_min_count": 5,
+    "anchor_temporal_span_min_s": 4.0,
+    "effective_sd_rate_min_hz": 249.0,
+    "effective_sd_rate_max_hz": 251.0,
+    "absolute_drift_max_ppm": 2000.0,
+    "residual_rms_max_s": 0.01,
+    "median_absolute_residual_max_s": 0.005,
+    "p95_absolute_residual_max_s": 0.008,
+    "absolute_residual_max_s": 0.01,
+    "changed_rate_boundary_timeout_max_s": 15.0,
+    "same_rate_boundary_timeout_max_s": 8.0,
+    "adb_verification_timeout_max_s": 10.0,
+    "screenshot_timeout_max_s": 10.0,
+    "marker_timestamp_readiness_timeout_max_s": 4.0,
+    "post_restoration_settling_interval_min_s": 0.5
+  },
+  "derivations": {
+    "sync_anchors_min_count": "TEST FIXTURE - NOT a real derivation",
+    "anchor_temporal_span_min_s": "TEST FIXTURE - NOT a real derivation",
+    "effective_sd_rate_min_hz": "TEST FIXTURE - NOT a real derivation",
+    "effective_sd_rate_max_hz": "TEST FIXTURE - NOT a real derivation",
+    "absolute_drift_max_ppm": "TEST FIXTURE - NOT a real derivation",
+    "residual_rms_max_s": "TEST FIXTURE - NOT a real derivation",
+    "median_absolute_residual_max_s": "TEST FIXTURE - NOT a real derivation",
+    "p95_absolute_residual_max_s": "TEST FIXTURE - NOT a real derivation",
+    "absolute_residual_max_s": "TEST FIXTURE - NOT a real derivation",
+    "changed_rate_boundary_timeout_max_s": "TEST FIXTURE - NOT a real derivation",
+    "same_rate_boundary_timeout_max_s": "TEST FIXTURE - NOT a real derivation",
+    "adb_verification_timeout_max_s": "TEST FIXTURE - NOT a real derivation",
+    "screenshot_timeout_max_s": "TEST FIXTURE - NOT a real derivation",
+    "marker_timestamp_readiness_timeout_max_s": "TEST FIXTURE - NOT a real derivation",
+    "post_restoration_settling_interval_min_s": "TEST FIXTURE - NOT a real derivation"
+  },
+  "derived_at": "2026-09-14T00:00:00+00:00"
+}
