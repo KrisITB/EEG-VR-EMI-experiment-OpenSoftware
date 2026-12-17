@@ -11,7 +11,7 @@ from typing import Any, Callable, Mapping
 
 SCHEMA_VERSION = "eeg_flightdeck_snapshot.v1.2"
 PURPOSE = "FLIGHTDECK_DIAGNOSTIC_SNAPSHOT"
-SOFTWARE_VERSION = "1.0.0"
+SOFTWARE_VERSION = "1.0.1"
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 GIT_STATUS_EXCLUSIONS = (
     ":(exclude)preregistration_experiment1_revision_log.md",

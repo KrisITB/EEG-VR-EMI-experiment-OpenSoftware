@@ -458,3 +458,132 @@ def test_r8_phase_caption_is_plain_language():
     caption = " ".join(figures["publication_cyton_daisy_phase"].values())
     for words in ("Each dot is one EEG channel", "Cyton", "Daisy", "4 ms", "72 degrees", "20 ms"):
         assert words in caption, words
+
+
+# --- Issue #877 (pm725 option (b)): display averages, labelled as such ------
+
+
+def _capture_figures(authority: dict, monkeypatch) -> dict:
+    """Render the suite and keep each figure's axes facts (data, titles, legend and text labels)."""
+
+    from eeg.reports import publication_figures as module
+
+    original = module._svg
+    facts: dict = {}
+
+    def capture(fig, chart, *args, **kwargs):
+        fig.canvas.draw()
+        facts[chart["chart_id"]] = {
+            "axes": [
+                {
+                    "title": axis.get_title(loc="left") or axis.get_title(),
+                    "lines": [(np.asarray(line.get_xdata(), dtype=float), np.asarray(line.get_ydata(), dtype=float), line.get_label()) for line in axis.lines],
+                    "texts": [text.get_text() for text in axis.texts],
+                    "annotations": [child for child in axis.get_children() if type(child).__name__ == "Annotation"],
+                    "legend": [t.get_text() for t in axis.get_legend().get_texts()] if axis.get_legend() else [],
+                    "xlim": axis.get_xlim(),
+                    "ylim": axis.get_ylim(),
+                }
+                for axis in fig.axes
+            ],
+            "legend": [text.get_text() for legend in fig.legends for text in legend.get_texts()],
+            "size": tuple(fig.get_size_inches()),
+        }
+        return original(fig, chart, *args, **kwargs)
+
+    monkeypatch.setattr(module, "_svg", capture)
+    charts = module.build_publication_figure_charts(authority, "report_20260809_001")
+    return facts, {chart["chart_id"]: (chart, svg) for chart, svg in charts}
+
+
+@pytest.mark.parametrize("pathway, stream_index, limit, references", [
+    ("wireless", 0, 62.5, (25.0, 31.25)),
+    ("sd", 1, 125.0, (25.0, 31.25, 93.75)),
+])
+def test_877_welch_has_an_all_conditions_panel_that_is_the_equal_weight_linear_mean(
+    tmp_path: Path, monkeypatch, pathway, stream_index, limit, references
+):
+    authority = {"artifacts": _publication_artifacts(tmp_path)}
+    facts, charts = _capture_figures(authority, monkeypatch)
+    axes = facts[f"publication_welch_psd_{pathway}"]["axes"]
+    assert len(axes) == 5
+    panel = axes[4]
+    assert panel["title"].startswith("All conditions (whole campaign)")
+    assert any("display average" in text for text in panel["texts"]), panel["texts"]
+    frequency = np.arange(501) * 0.25
+    power = np.linspace(-30, 10, 2 * 4 * 501).reshape(2, 4, 501)
+    keep = frequency <= limit
+    expected = 10.0 * np.log10(np.mean(10.0 ** (power[stream_index][:, keep] / 10.0), axis=0))
+    data_lines = [line for line in panel["lines"] if len(line[0]) == int(keep.sum())]
+    assert len(data_lines) == 1
+    np.testing.assert_allclose(data_lines[0][1], expected, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(data_lines[0][0], frequency[keep])
+    # the four condition panels are drawn exactly as before (their own saved curves)
+    for index in range(4):
+        own = [line for line in axes[index]["lines"] if len(line[0]) == int(keep.sum())][0]
+        np.testing.assert_allclose(own[1], power[stream_index, index, keep])
+    # vertical lines of the all-conditions panel: 50 Hz mains and the 25 / 31.25 (/ 93.75) lines, nothing else
+    verticals = sorted(float(line[0][0]) for line in panel["lines"] if len(line[0]) == 2 and line[0][0] == line[0][1])
+    assert verticals == sorted((50.0,) + references)
+    # the shared vertical scale is unchanged
+    assert panel["ylim"] == axes[0]["ylim"]
+
+
+def test_877_all_conditions_mean_is_linear_not_a_db_average(tmp_path: Path, monkeypatch):
+    from eeg.reports.publication_figures import display_mean_psd_db
+
+    db = np.array([[0.0, 10.0], [10.0, 10.0], [0.0, 10.0], [10.0, 10.0]]).T  # (frequencies, conditions)
+    result = display_mean_psd_db(db)
+    np.testing.assert_allclose(result, [10 * np.log10(5.5), 10.0])
+    assert not np.allclose(result, db.mean(axis=-1))
+
+
+def test_877_phase_figure_has_a_mean_arrow_per_board_labelled_as_a_display_average(tmp_path: Path, monkeypatch):
+    authority = {"artifacts": _publication_artifacts(tmp_path)}
+    facts, charts = _capture_figures(authority, monkeypatch)
+    fact = facts["publication_cyton_daisy_phase"]
+    phase = np.linspace(-0.2, 1.2, 16)
+    legend = " | ".join(fact["legend"])
+    assert "display average" in legend
+    for name, board in (("Cyton", phase[:8]), ("Daisy", phase[8:])):
+        vector = np.mean(np.exp(1j * board))
+        degrees = np.degrees(np.angle(vector))
+        entry = [text for text in fact["legend"] if "mean" in text and name in text]
+        assert len(entry) == 1, fact["legend"]
+        assert f"{degrees:.1f}°" in entry[0]
+        assert f"{degrees / 360.0 * 20.0:.2f} ms" in entry[0]
+    assert any("reference: 4 ms = 72° at 50 Hz" in text for text in fact["legend"])
+    annotations = fact["axes"][0]["annotations"]
+    arrows = [a for a in annotations if a.arrow_patch is not None]
+    assert len(arrows) == 2
+    for arrow, board in zip(sorted(arrows, key=lambda a: a.xy[0]), sorted((phase[:8], phase[8:]), key=lambda b: np.angle(np.mean(np.exp(1j * b))))):
+        vector = np.mean(np.exp(1j * board))
+        assert arrow.xy[0] == pytest.approx(np.angle(vector))
+        assert arrow.xy[1] == pytest.approx(0.9)  # S877-1: fixed radius, direction only
+
+
+def test_877_the_two_display_functions_return_the_arithmetic_means():
+    from eeg.reports.publication_figures import display_mean_phase_vector
+
+    angle, length = display_mean_phase_vector(np.array([0.1, 0.3]))
+    assert angle == pytest.approx(0.2)
+    assert length == pytest.approx(np.cos(0.1))
+
+
+def test_877_morlet_title_denominator_follows_the_planned_run_count(tmp_path: Path, monkeypatch):
+    artifacts = _publication_artifacts(tmp_path)
+    path = artifacts["visualizations/morlet_power.v1.json"]["path"]
+    descriptor = json.loads(path.read_text(encoding="utf-8"))
+
+    def titles(counts, authority_extra):
+        descriptor["averaged_epoch_count"] = {"wireless": counts, "sd": counts}
+        path.write_text(json.dumps(descriptor), encoding="utf-8")
+        facts, _ = _capture_figures({"artifacts": artifacts, **authority_extra}, monkeypatch)
+        return [axis["title"] for axis in facts["publication_morlet_sd"]["axes"] if "Hz condition" in axis["title"]]
+
+    # 24 Runs: byte-identical to the title printed before the change
+    assert titles([575, 576, 576, 576], {"states": {"run_count": 24}})[0] == "72 Hz condition (575 of 576 epochs)"
+    assert titles([575, 576, 576, 576], {})[0] == "72 Hz condition (575 of 576 epochs)"
+    # 2 Runs: 24 epochs per Run per condition -> 48 is full, so no note; 47 is short of 48
+    two = titles([48, 47, 48, 48], {"states": {"run_count": 2}})
+    assert two[0] == "72 Hz condition" and two[1] == "80 Hz condition (47 of 48 epochs)"

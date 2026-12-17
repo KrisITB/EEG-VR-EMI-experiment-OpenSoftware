@@ -16,6 +16,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 
+from eeg.contracts.scientific_design import EXPERIMENT1_DESIGN
+
 from . import polish
 from .contracts import ORDINARY_REPORT_POLICY_ID, ReportError
 # The Run-axis ticks of the mains figure (1, 6, 12, 18, 24 at 24 Runs), reused for the Run-by-Run spectra.
@@ -24,6 +26,8 @@ from .policies import policy_artifact_name, report_policy
 from .report_model import planned_run_count
 
 
+# Fixed radius of the phase diagnostic's mean arrows: direction only, the length means nothing (issue #877).
+_ARROW_RADIUS = 0.9
 WIDTH, HEIGHT, DPI = 10.0, 4.1666666667, 100
 # Height of the four-row appendix figures (Morlet and stitched atlas): 828 px at the fixed 720 px width,
 # inside the 300-900 px SVG bound (validation.py) and the A4 print area with its caption.
@@ -324,14 +328,14 @@ def build_publication_figure_charts(authority: dict, report_id: str) -> list[tup
                 5.0 * np.floor((visible_min - 0.05 * span) / 5.0),
                 5.0 * np.ceil((visible_max + 0.10 * span) / 5.0),
             )
-        # pm579: an "All conditions" panel would be a new average computed in the report layer, which
-        # the report may not do (it only reads saved values); it needs a saved analysis output first.
+        # Issue #877 (pm725, option (b)): the fifth panel is a DISPLAY average of the four saved per-condition
+        # curves (display_mean_psd_db, one of the two functions the architecture test names); labelled as such.
         conditions = list(descriptor["condition_order_hz"])
         reference_lines = (25.0, 31.25) + ((93.75,) if pathway == "sd" else ())
         panel_labels = []
         with _style():
-            fig, axes = plt.subplots(4, 1, figsize=(WIDTH, 9.0), dpi=DPI, sharex=True, sharey=True)
-            for index, (axis, condition) in enumerate(zip(axes, conditions, strict=True)):
+            fig, axes = plt.subplots(5, 1, figsize=(WIDTH, 10.5), dpi=DPI, sharex=True, sharey=True)
+            for index, (axis, condition) in enumerate(zip(axes[:4], conditions, strict=True)):
                 shown = power[stream_index, index, selected_frequency]
                 axis.plot(frequency[selected_frequency], shown, color=color, label=path_label)
                 axis.axvline(50.0, color="#64748b", linestyle=":", linewidth=0.9, label="50-Hz mains" if index == 0 else None)
@@ -361,6 +365,25 @@ def build_publication_figure_charts(authority: dict, report_id: str) -> list[tup
                         handles.append(axis.axvline(np.nan, color=HARMONIC_COLORS[harmonic], linestyle="--", linewidth=0.9))
                         labels.append(f"{ordinal} harmonic target")
                     axis.legend(handles, labels, loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=3, fontsize=6.5, frameon=False)
+            overall = axes[4]
+            overall.plot(
+                frequency[selected_frequency], display_mean_psd_db(power[stream_index, :, selected_frequency]),
+                color=color,
+            )
+            overall.axvline(50.0, color="#64748b", linestyle=":", linewidth=0.9)
+            for reference in reference_lines:
+                overall.axvline(reference, color=REFERENCE_COLOR, linestyle=(0, (1, 2)), linewidth=0.7)
+            if shared_ylim is not None:
+                overall.set_ylim(*shared_ylim)
+            overall.set_title("All conditions (whole campaign)", loc="left")
+            overall.text(
+                0.99, 0.95, "display average of the four saved per-condition curves\n(equal weight, mean in linear power, shown in dB)",
+                transform=overall.transAxes, fontsize=6.5, ha="right", va="top", color="#334155",
+            )
+            overall.set_xlim(0, limit)
+            overall.set_ylabel("PSD\n(dB re 1 µV²/Hz)")
+            overall.grid(alpha=0.18)
+            panel_labels.append((overall, []))
             axes[-1].set_xlabel("Recorded frequency (Hz)")
             fig.suptitle(f"{path_label}: Welch power spectral density")
             fig.tight_layout()
@@ -579,6 +602,22 @@ def build_publication_figure_charts(authority: dict, report_id: str) -> list[tup
             [reference, reference], [0, 1], color="#111827", linestyle="--",
             label=f"reference: {reference_degrees / 360.0 * 20.0:g} ms = {reference_degrees:g}° at 50 Hz",
         )
+        # Issue #877 (pm725, option (b); review S877-1): direction only. The arrow is drawn at a FIXED radius, so its
+        # length carries no information (the dots' distance is relative 50 Hz strength; the arrow has no such meaning).
+        # One mean-vector arrow per board, a DISPLAY average of the saved
+        # per-channel phases (display_mean_phase_vector); its angle in degrees and milliseconds is in the legend.
+        for name, values, color in (("Cyton", phase[:8], RED), ("Daisy", phase[8:], BLUE)):
+            angle, _agreement = display_mean_phase_vector(values)
+            degrees = float(np.rad2deg(angle))
+            axis.annotate(
+                "", xy=(angle, _ARROW_RADIUS), xytext=(0.0, 0.0),
+                arrowprops={"arrowstyle": "-|>", "color": color, "linewidth": 2.2, "shrinkA": 0, "shrinkB": 0},
+            )
+            axis.plot(
+                [], [], color=color, linewidth=2.2,
+                label=f"{name} mean: {degrees:.1f}° = {degrees / 360.0 * 20.0:.2f} ms",
+            )
+        axis.plot([], [], color="none", label="mean arrows: direction only (fixed length), display average of the saved per-channel angles")
         axis.set_rlabel_position(22.5)
         axis.set_ylim(0.0, 1.0)
         fig.suptitle("Cyton–Daisy 50 Hz phase timing diagnostic", x=0.30, y=0.97)
@@ -591,6 +630,8 @@ def build_publication_figure_charts(authority: dict, report_id: str) -> list[tup
     # before the counts existed is drawn as before (every count then was full).
     epoch_counts = descriptor.get("averaged_epoch_count") or {}
     occurrence_counts = descriptor.get("occurrence_run_count") or {}
+    # one condition holds 24 ten-second epochs in every planned Run: 576 at the 24 planned Runs
+    full_epochs = planned_run_count(authority) * EXPERIMENT1_DESIGN.epochs_per_condition_per_run
     for stream in ("wireless", "sd"):
         frequency, frequency_artifact = _array(authority, descriptor["array_metadata"][f"{stream}_frequency_hz"])
         time, time_artifact = _array(authority, descriptor["array_metadata"][f"{stream}_time_seconds"])
@@ -613,8 +654,8 @@ def build_publication_figure_charts(authority: dict, report_id: str) -> list[tup
                 image = axis.imshow(averaged[index], origin="lower", aspect="auto", extent=[time[0], time[-1], frequency[0], frequency[-1]], cmap="magma", vmin=domain[0], vmax=domain[1], rasterized=True)
                 axis.axvline(0.0, color="white", linestyle=":", linewidth=0.8)
                 title = f"{descriptor['condition_order_hz'][index]} Hz condition"
-                if stream in epoch_counts and int(epoch_counts[stream][index]) < _FULL_EPOCHS:
-                    title += f" ({int(epoch_counts[stream][index])} of {_FULL_EPOCHS} epochs)"
+                if stream in epoch_counts and int(epoch_counts[stream][index]) < full_epochs:
+                    title += f" ({int(epoch_counts[stream][index])} of {full_epochs} epochs)"
                 axis.set_title(title)
                 axis.set_ylabel("Frequency (Hz)")
             axes[-1].set_xlabel("Time within analyzed epoch (s)")
@@ -659,7 +700,25 @@ def build_publication_figure_charts(authority: dict, report_id: str) -> list[tup
     return results
 
 
-_FULL_EPOCHS = 24 * 24
+def display_mean_psd_db(power_db: np.ndarray) -> np.ndarray:
+    """Display average for the "All conditions" panel: equal-weight mean over conditions, in linear power, then dB.
+
+    ``power_db`` is (frequencies, conditions) or (conditions,) per frequency, read from the saved Welch figure data;
+    the mean runs over the last axis. Presentation only, named in the architecture test's exception (issue #877).
+    """
+
+    linear = 10.0 ** (np.asarray(power_db, dtype=float) / 10.0)
+    return 10.0 * np.log10(np.mean(linear, axis=-1))
+
+
+def display_mean_phase_vector(phase_radians: np.ndarray) -> tuple[float, float]:
+    """Display average for the phase diagnostic: (mean angle in radians, mean resultant length 0..1) of saved phases.
+
+    Presentation only, named in the architecture test's exception (issue #877).
+    """
+
+    vector = np.mean(np.exp(1j * np.asarray(phase_radians, dtype=float)))
+    return float(np.angle(vector)), float(np.abs(vector))
 
 
 def _short_occurrences(counts, condition_index: int, full_runs: int) -> str:

@@ -7,11 +7,15 @@ from pathlib import Path, PurePosixPath
 from .contracts import ReportError
 
 
+# media type -> the dispositions the report writer may declare for it (eeg/reports/ordinary.py
+# _OUTPUT_MEDIA): report.pdf is "inline", the figure PDFs and the JSON summary are "attachment".
 _ORDINARY_MEDIA = {
-    "text/html; charset=utf-8": "inline",
-    "text/markdown; charset=utf-8": "attachment",
-    "application/x-tex; charset=utf-8": "attachment",
-    "image/svg+xml; charset=utf-8": "attachment",
+    "text/html; charset=utf-8": {"inline"},
+    "text/markdown; charset=utf-8": {"attachment"},
+    "application/x-tex; charset=utf-8": {"attachment"},
+    "image/svg+xml; charset=utf-8": {"attachment"},
+    "application/json": {"attachment"},
+    "application/pdf": {"inline", "attachment"},
 }
 
 
@@ -39,7 +43,7 @@ def resolve_report_artifact(report: dict, artifact_key: str) -> tuple[dict, Path
     media_type = item.get("media_type")
     if (
         media_type not in _ORDINARY_MEDIA
-        or item.get("disposition") != _ORDINARY_MEDIA[media_type]
+        or item.get("disposition") not in _ORDINARY_MEDIA[media_type]
     ):
         raise ReportError(
             "artifact_path_invalid", "Ordinary report media contract is invalid"

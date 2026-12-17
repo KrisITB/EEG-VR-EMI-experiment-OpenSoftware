@@ -61,6 +61,7 @@ table did.
 from __future__ import annotations
 
 import json
+import logging
 import math
 import re
 from dataclasses import asdict, dataclass
@@ -86,6 +87,8 @@ from eeg.operational_qc.thresholds import (
 )
 from eeg.runtime_carryover import record_runtime_current
 from eeg.runtime_fingerprint import is_known_fingerprint
+
+logger = logging.getLogger("eeg-vr-emi")
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -135,6 +138,12 @@ RECORD_KEYS = frozenset({
 # requires it.
 CONTACT_RECORD_KEY = "contact_record"
 CONTACT_RECORD_FIELDS = ("id", "digest", "measured_at")
+
+# Half-value pulses dropped from the clock fit (human researcher, 2026-11-20,
+# "option 1"): the writer adds ``{group_label: [ExcludedHalvedPulse.to_dict(), ...]}``
+# only when the fit dropped one. Optional in the SHAPE (records without one keep
+# their exact shape); validated when present.
+SYNC_EXCLUDED_HALVED_PULSES_KEY = "sync_excluded_halved_pulses"
 
 # (operator) Main's five
 # clock-timing limits are taken AS GIVEN from the signed values file and
@@ -746,9 +755,28 @@ def validate_qc_threshold_record(
     try:
         if (
             not isinstance(raw, Mapping)
-            or set(raw) - {CONTACT_RECORD_KEY, CLOCK_TIMING_LIMITS_KEY, DISPLAY_RATE_LIMIT_RECORD_KEY} != RECORD_KEYS
+            or set(raw) - {
+                CONTACT_RECORD_KEY, CLOCK_TIMING_LIMITS_KEY, DISPLAY_RATE_LIMIT_RECORD_KEY,
+                SYNC_EXCLUDED_HALVED_PULSES_KEY,
+            } != RECORD_KEYS
         ):
             _fail("operational QC threshold record has an invalid shape")
+        if SYNC_EXCLUDED_HALVED_PULSES_KEY in raw:
+            excluded = raw[SYNC_EXCLUDED_HALVED_PULSES_KEY]
+            if (
+                not isinstance(excluded, Mapping)
+                or not excluded
+                or any(
+                    not isinstance(label, str) or not label.strip()
+                    or not isinstance(items, list) or not items
+                    or any(not isinstance(item, Mapping) for item in items)
+                    for label, items in excluded.items()
+                )
+            ):
+                _fail(
+                    "operational QC threshold record 'sync_excluded_halved_pulses' must map "
+                    "each sync group label to a non-empty list of excluded-pulse entries"
+                )
         if CONTACT_RECORD_KEY in raw:
             contact = raw[CONTACT_RECORD_KEY]
             if (
@@ -1300,6 +1328,12 @@ def write_operational_qc_thresholds_record(
 
     ok, reason = validate_qc_threshold_record(record, repo_root=root)
     if not ok:
+        # Issue #883: the HTTP 409 carries only the message; the server log
+        # also gets the validator's reason and the record's key names.
+        logger.warning(
+            "Operational QC writer refused its own record: reason=%r keys=%s",
+            reason, sorted(record),
+        )
         _fail(f"writer produced a record its own validator refuses: {reason}")
 
     out_abs = (root / out_path) if not Path(out_path).is_absolute() else Path(out_path)

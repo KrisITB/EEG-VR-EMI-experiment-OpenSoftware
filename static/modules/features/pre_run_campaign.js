@@ -1183,7 +1183,7 @@
         + 'everything recorded so far is kept. Before you press Resume, set EEG to Real.';
     const RELEASED_TEXT = 'The EEG board was released. The campaign stays paused. Before you press Resume, set EEG to Real.';
     const CHANGED_TEXT_RELEASE = 'The campaign changed since this page last showed it (for example it was resumed, or an automatic retry is waiting). Nothing was released. The bar is now up to date: check it, then press again if you still want to release the board.';
-    const UNREAD_TEXT_RELEASE = 'The page could not read the campaign status from the server, so nothing was released. Check the connection, then press again.';
+    const UNREAD_TEXT_RELEASE = 'The page could not read the campaign status from the server, so nothing was released. The server may be busy or not answering. Press the button again in a few seconds.';
     const RESUME_BUSY_TEXT_RELEASE = 'Resume is running its pre-run checks, so nothing was released. Wait for Resume to finish.';
     function releaseRefused(text) {
         barMessage(text);
@@ -1541,14 +1541,21 @@
         }
     }
 
-    // the read a Start / Stop / End press makes is bounded (about
-    // 3 s) a slow or hung server answers null here instead of holding the press.
-    let STATUS_READ_TIMEOUT_MS = 3000;
+    // the read a Start / Stop / Release press makes is bounded (10 s, #886: cold reads of a busy
+    // server measured 3.3 s, 7.8 s and 2.4 s, so the former 3 s refused good presses) a hung server
+    // answers null here instead of holding the press.
+    const STATUS_READ_DEFAULT_MS = 10000;
+    let STATUS_READ_TIMEOUT_MS = STATUS_READ_DEFAULT_MS;
     // pm623 lane D (3): End only waits longer for its status read (5 x the bound, about 15 s). End is
     // terminal, not an emergency control, so a slower answer with the banner saying "checking" is better
     // than a silent "Not sent"; a retry of a 3 s read would fail the same way while the server is busy
     // (12 Dec: its loop was held 33 s). Start and Stop keep the short bound.
     const END_STATUS_READ_FACTOR = 5;
+    const END_STATUS_READ_CAP_MS = 15000;
+    // The one bound End uses for its pre-read (both the press and the poll), the same constant as above.
+    function endStatusReadMs() {
+        return Math.min(STATUS_READ_TIMEOUT_MS * END_STATUS_READ_FACTOR, Math.max(STATUS_READ_TIMEOUT_MS, END_STATUS_READ_CAP_MS));
+    }
 
     async function fetchStatusBounded(purpose, boundMs) {
         const controller = typeof root.AbortController === 'function' ? new root.AbortController() : null;
@@ -1635,7 +1642,7 @@
 
     const CHANGED_TEXT_START = 'The campaign changed since this page last showed it (for example in another tab or window). Nothing was started. The status above is now up to date: check it, then press again if you still want to start a new collection.';
     const CHANGED_TEXT_STOP = 'The campaign changed since this page last showed it (for example in another tab or window). Nothing was stopped. The status above is now up to date: check which campaign and Run are shown, then press Stop again if you still want to.';
-    const UNREAD_TEXT_START = 'The page could not read the campaign status from the server, so nothing was started. Check the connection, then press again.';
+    const UNREAD_TEXT_START = 'The page could not read the campaign status from the server, so nothing was started. The server may be busy or not answering. Press the button again in a few seconds.';
     const UNREAD_TEXT_END = 'The page could not read the campaign status from the server, so nothing was ended. The server can be busy for a minute or so after the card import or the analysis: wait about a minute, check the status above, then press End once.';
     const CHANGED_TEXT_END = 'The campaign changed since this page last showed it (for example in another tab or window). Nothing was ended. The status above is now up to date: check it, then press again if you still want to end it.';
     const RUN_MOVED_TEXT_STOP = 'The campaign moved on to another Run while the question was open. Nothing was stopped. Check the Run shown above, then press Stop again if you still want to.';
@@ -1830,7 +1837,7 @@
     function scheduleEndPoll(poll) {
         root.setTimeout(async () => {
             if (endPoll !== poll) return;
-            const fresh = await fetchStatusBounded(poll.purpose, STATUS_READ_TIMEOUT_MS * END_STATUS_READ_FACTOR);
+            const fresh = await fetchStatusBounded(poll.purpose, endStatusReadMs());
             if (endPoll !== poll) return;
             const outcome = endOutcomeFromStatus(fresh, poll.campaignId);
             poll.notEnded = outcome === 'not_ended' ? poll.notEnded + 1 : 0;
@@ -2048,7 +2055,7 @@
     async function endPress(options) {
         const seen = lastStatus;
         const purpose = currentPurpose();
-        const fresh = isCampaignPurpose(purpose) ? await fetchStatusBounded(purpose, STATUS_READ_TIMEOUT_MS * END_STATUS_READ_FACTOR) : null;
+        const fresh = isCampaignPurpose(purpose) ? await fetchStatusBounded(purpose, endStatusReadMs()) : null;
         if (!fresh) return endRefused(UNREAD_TEXT_END);
         if (!seen || campaignIdOf(seen) !== campaignIdOf(fresh) || !endOffered(fresh)) {
             renderStatus(fresh);
@@ -2335,7 +2342,7 @@
         askConfirm, startConfirmText, tvCampaignOff, TV_RESTART_TEXT, TV_OFF_START_NOTE,
         renderFreshness, __fresh: () => lastFreshAt,
         // Tests only: shorten the bounded status read.
-        __setStatusReadTimeout: ms => { STATUS_READ_TIMEOUT_MS = Number(ms) || 3000; },
+        __setStatusReadTimeout: ms => { STATUS_READ_TIMEOUT_MS = Number(ms) || STATUS_READ_DEFAULT_MS; },
         __setStopWaitNoteMs: ms => { STOP_WAIT_NOTE_MS = Number(ms) || 10000; },
         __setStopFollowMs: ms => { STOP_FOLLOW_MS = Number(ms) || 1000; },
         noteStopBroadcast, stopExplainsFrameTimeout,

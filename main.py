@@ -236,7 +236,7 @@ async def lifespan(app: FastAPI):
         await LOOP_LAG_PROBE.stop()
 
 
-app = FastAPI(title="EEG-VR EMI Control", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="EEG-VR EMI Control", version="1.0.1", lifespan=lifespan)
 
 
 @app.exception_handler(RequestValidationError)

@@ -837,14 +837,36 @@ MAIN_STATUS_DETAILS_URL = "/api/campaign/main/details"
 MAIN_STATUS_DETAILS_SCHEMA = "experiment1_main_status_details.v1"
 
 
+def summarise_boundary_verdict(verdict):
+    """#886: a boundary verdict's short fields only (``passed``, ``status`` and any other
+    short text or number), marked ``summary_only``. The campaign page reads only ``passed``
+    and ``status``; the whole record (hundreds of KB after a card import) stays in the
+    boundary-contact store. ``None`` and non-dicts are returned unchanged."""
+
+    if not isinstance(verdict, dict):
+        return verdict
+    kept = {
+        key: value for key, value in verdict.items()
+        if value is None or isinstance(value, (bool, int, float))
+        or (isinstance(value, str) and len(value) <= 200)
+    }
+    kept["summary_only"] = True
+    return kept
+
+
 def slim_main_status(body: dict) -> dict:
     """The polled Main status without the controller's history lists (``MAIN_STATUS_DETAIL_KEYS``),
-    which move to ``MAIN_STATUS_DETAILS_URL``. Every other field is unchanged; Start/Stop/End
+    which move to ``MAIN_STATUS_DETAILS_URL``, and with the boundary verdict (top level and the
+    controller's copy) reduced to its summary (#886). Every other field is unchanged; Start/Stop/End
     replies still carry the whole controller."""
 
+    if isinstance(body, dict) and "last_boundary_verdict" in body:
+        body = {**body, "last_boundary_verdict": summarise_boundary_verdict(body["last_boundary_verdict"])}
     controller = body.get("controller") if isinstance(body, dict) else None
     if not isinstance(controller, dict):
         return body
+    if "last_boundary_verdict" in controller:
+        controller = {**controller, "last_boundary_verdict": summarise_boundary_verdict(controller["last_boundary_verdict"])}
     moved = {key: controller[key] for key in MAIN_STATUS_DETAIL_KEYS if key in controller}
     slim = {key: value for key, value in controller.items() if key not in moved}
     slim["details_counts"] = {

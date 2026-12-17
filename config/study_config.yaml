@@ -188,7 +188,7 @@ design:
 approvals:
   impedance_measurement_method:
     approved: yes
-    by: "Default settings for release 1.0.0"
+    by: "Default settings for release 1.0.1"
     date: "2026-11-24"
     # Re-pinned for T-246 (PR #583): the human researcher's "YES to both", issue #2 comment 6736245341.
     # Approval source: the human researcher's decision, GitHub issue #2, comment id 5647448212,
@@ -208,7 +208,7 @@ approvals:
     record_digest: "sha256:c9aca15701472534f427bb61a8e251806c3edaecd20d7e8e3cdb752fac470ffe"
   phantom_contact_policy:
     approved: yes
-    by: "Default settings for release 1.0.0"
+    by: "Default settings for release 1.0.1"
     date: "2026-09-05T00:00:00+00:00"  # from the existing merged record's investigator_approval.approved_at
     record_ref: "experiment_manifests/experiment1_phantom_contact_impedance.v1.json"
     # Pinned at approval-authoring time -- see the sibling comment above.

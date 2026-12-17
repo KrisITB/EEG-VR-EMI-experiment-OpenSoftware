@@ -211,7 +211,7 @@ def test_snapshot_identity_and_exact_renderer_models():
     assert snapshot["identity_environment"]["git_commit"] == "abc123"
     assert snapshot["identity_environment"]["tracked_tree_clean"] is True
     assert snapshot["identity_environment"]["git_provenance_basis"] == "process_start"
-    assert snapshot["identity_environment"]["software_version"] == "1.0.0"
+    assert snapshot["identity_environment"]["software_version"] == "1.0.1"
     assert snapshot["identity_environment"]["sample_rate_hz"] == 125
     assert len(snapshot["identity_environment"]["channel_labels"]) == 16
     assert snapshot["fft_spectrum"] == renderer["fft_spectrum"]

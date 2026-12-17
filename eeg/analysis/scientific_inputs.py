@@ -268,7 +268,12 @@ def display_rate_evidence(extraction: dict, qc_record: dict | None) -> dict:
         block = run_manifest.get("display_rates") if isinstance(run_manifest, dict) else None
         if isinstance(block, dict):
             converted = block
-    board = (qc_record or {}).get("board_clock_display_rates") if isinstance(qc_record, dict) else None
+    # #880: the saved QC record keeps this block under ``operational_result`` (the older top-level
+    # location is read as a fallback so a record that carries it there still reads).
+    result = qc_record.get("operational_result") if isinstance(qc_record, dict) else None
+    board = (result or {}).get("board_clock_display_rates") if isinstance(result, dict) else None
+    if not isinstance(board, dict) and isinstance(qc_record, dict):
+        board = qc_record.get("board_clock_display_rates")
     board = board if isinstance(board, dict) else {}
     declared = (converted.get("declared") or board.get("declared") or {})
     declared_rates = declared.get("rates_hz") if isinstance(declared, dict) else None

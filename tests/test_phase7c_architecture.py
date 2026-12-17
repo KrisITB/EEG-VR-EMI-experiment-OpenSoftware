@@ -215,25 +215,90 @@ def test_importing_the_binder_loads_no_scipy_and_no_analysis_module():
     assert json.loads(result.stdout.strip().splitlines()[-1]) == []
 
 
+# The ONE named exception to the no-averaging rule (issue #877, pm725 option (b)): exactly two
+# display-only functions in publication_figures.py average values the analysis already saved, for the
+# "All conditions" panel of the Welch figures and the mean-vector arrow of the phase figure. Both are
+# labelled on the figure as display averages. No other function may call a forbidden name.
+_DISPLAY_AVERAGE_EXCEPTIONS = {
+    "publication_figures.py": frozenset({"display_mean_psd_db", "display_mean_phase_vector"}),
+}
+_FORBIDDEN_REPORT_CALLS = {
+    # Built-in sum() remains valid for counting saved artifacts and boolean
+    # availability flags; scientific aggregation stays forbidden by import
+    # boundary and the numerical/statistical calls below.
+    "mean", "nanmean", "average", "diff", "gradient", "filtfilt",
+    "sosfiltfilt", "welch", "periodogram", "fft", "trapz", "trapezoid",
+    "simpson", "MixedLM", "ttest_1samp", "ttest_ind", "wilcoxon",
+}
+
+
+def _forbidden_calls_outside_exceptions(file_name: str, source: str) -> set[str]:
+    """Forbidden call names in ``source``, ignoring the bodies of the named display-average functions."""
+
+    exempt = _DISPLAY_AVERAGE_EXCEPTIONS.get(file_name, frozenset())
+    tree = ast.parse(source, filename=file_name)
+    skipped: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name in exempt:
+            skipped.update(id(inner) for inner in ast.walk(node))
+    return {
+        node.func.id if isinstance(node.func, ast.Name) else node.func.attr
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and id(node) not in skipped
+        and isinstance(node.func, (ast.Name, ast.Attribute))
+    } & _FORBIDDEN_REPORT_CALLS
+
+
 def test_report_package_has_no_dynamic_scientific_load_or_recomputation_calls():
-    forbidden_calls = {
-        # Built-in sum() remains valid for counting saved artifacts and boolean
-        # availability flags; scientific aggregation stays forbidden by import
-        # boundary and the numerical/statistical calls below.
-        "mean", "nanmean", "average", "diff", "gradient", "filtfilt",
-        "sosfiltfilt", "welch", "periodogram", "fft", "trapz", "trapezoid",
-        "simpson", "MixedLM", "ttest_1samp", "ttest_ind", "wilcoxon",
-    }
     for path in Path("eeg/reports").glob("*.py"):
         source = path.read_text(encoding="utf-8")
-        tree = ast.parse(source, filename=str(path))
-        calls = {
-            node.func.id if isinstance(node.func, ast.Name) else node.func.attr
-            for node in ast.walk(tree) if isinstance(node, ast.Call)
-            and isinstance(node.func, (ast.Name, ast.Attribute))
-        }
-        assert not calls.intersection(forbidden_calls), (path, calls.intersection(forbidden_calls))
+        found = _forbidden_calls_outside_exceptions(path.name, source)
+        assert not found, (path, found)
         assert "importlib.import_module" not in source and "__import__(" not in source
+
+
+def test_display_average_exception_names_exactly_two_functions_and_they_exist_once():
+    assert _DISPLAY_AVERAGE_EXCEPTIONS == {
+        "publication_figures.py": frozenset({"display_mean_psd_db", "display_mean_phase_vector"}),
+    }
+    source = Path("eeg/reports/publication_figures.py").read_text(encoding="utf-8")
+    defined = [n.name for n in ast.walk(ast.parse(source)) if isinstance(n, ast.FunctionDef)]
+    for name in _DISPLAY_AVERAGE_EXCEPTIONS["publication_figures.py"]:
+        assert defined.count(name) == 1
+    # the exception is real: without it the two functions would be flagged
+    assert _forbidden_calls_outside_exceptions("other.py", source)
+    assert not _forbidden_calls_outside_exceptions("publication_figures.py", source)
+
+
+def test_display_average_functions_are_called_once_each_inside_the_figure_builder_only():
+    """S877-4: each display-average function is called exactly once, in build_publication_figure_charts, nowhere else."""
+
+    source = Path("eeg/reports/publication_figures.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    builder = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "build_publication_figure_charts")
+    inside = {id(n) for n in ast.walk(builder)}
+    for name in sorted(_DISPLAY_AVERAGE_EXCEPTIONS["publication_figures.py"]):
+        calls = [
+            n for n in ast.walk(tree)
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == name
+        ]
+        assert len(calls) == 1, (name, len(calls))
+        assert id(calls[0]) in inside, name
+        for path in Path("eeg/reports").glob("*.py"):
+            if path.name != "publication_figures.py":
+                assert name not in path.read_text(encoding="utf-8"), (name, path)
+
+
+def test_a_third_averaging_function_still_fails_the_guard():
+    third = "import numpy as np\ndef display_mean_other(x):\n    return np.mean(x)\n"
+    assert _forbidden_calls_outside_exceptions("publication_figures.py", third) == {"mean"}
+    # the exemption is by exact name, not by prefix, and not by file
+    same_name = "import numpy as np\ndef display_mean_psd_db(x):\n    return np.mean(x)\n"
+    assert _forbidden_calls_outside_exceptions("publication_figures.py", same_name) == set()
+    assert _forbidden_calls_outside_exceptions("ordinary.py", same_name) == {"mean"}
+    # a call outside the named function in the same file is still caught
+    mixed = same_name + "def helper(x):\n    return np.average(x)\n"
+    assert _forbidden_calls_outside_exceptions("publication_figures.py", mixed) == {"average"}
 
 
 def test_formatting_is_fixed_and_locale_independent():

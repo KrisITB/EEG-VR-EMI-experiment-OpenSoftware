@@ -35,6 +35,7 @@ from tools.registration_export import main as export_main
 
 REPO = Path(__file__).resolve().parents[1]
 BASE_COMMIT = "3e0e034e"
+LANE_COMMIT = "3788c03d"
 COMMIT = "e" * 40
 QC_RECORD_REL = "eeg/operational_qc/records/operational_qc_thresholds_record.json"
 TV_APPROVAL = "technical_validation_set_approval:test"
@@ -390,15 +391,20 @@ def test_sha256sums_lists_and_verifies_every_written_file(exported):
 
 
 def test_this_lane_changes_no_runtime_fingerprint_path():
-    """The export is outside the runtime fingerprint: no new Preparation + Sign."""
+    """#879's own change (LANE_COMMIT, single parent BASE_COMMIT) touches no runtime path.
 
-    known = subprocess.run(
-        ["git", "cat-file", "-e", f"{BASE_COMMIT}^{{commit}}"], cwd=REPO, capture_output=True,
-    )
-    if known.returncode != 0:
-        pytest.skip(f"base commit {BASE_COMMIT} is not in this clone")
+    The export is outside the runtime fingerprint: no new Preparation + Sign. This guards
+    #879's own diff only, not HEAD, so later runtime-changing commits do not trip it.
+    """
+
+    for commit in (BASE_COMMIT, LANE_COMMIT):
+        known = subprocess.run(
+            ["git", "cat-file", "-e", f"{commit}^{{commit}}"], cwd=REPO, capture_output=True,
+        )
+        if known.returncode != 0:
+            pytest.skip(f"commit {commit} is not in this clone")
     changed = subprocess.run(
-        ["git", "diff", "--name-only", f"{BASE_COMMIT}..HEAD", "--", *RUNTIME_PATHSPECS],
+        ["git", "diff", "--name-only", f"{BASE_COMMIT}..{LANE_COMMIT}", "--", *RUNTIME_PATHSPECS],
         cwd=REPO, capture_output=True, text=True, check=True,
     ).stdout.split()
     assert changed == []
